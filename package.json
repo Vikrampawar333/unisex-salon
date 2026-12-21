@@ -1,0 +1,15 @@
+{
+  "name": "maison-elise-salon",
+  "version": "1.0.0",
+  "description": "Maison Élise Salon booking & live queue full-stack app",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^7.2.4",
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4"
+  }
+}
