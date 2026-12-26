@@ -2,7 +2,10 @@
   "use strict";
 
   const SESSION_KEY = "maison_elise_session";
+  const i18n = window.PUNE_I18N;
   let authSession = null;
+  let currentAdminTab = "overview";
+  function t(key, vars) { return i18n ? i18n.t(key, vars) : key; }
   try {
     authSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
   } catch (_e) {
@@ -75,13 +78,14 @@
   }
 
   function timeLabel(iso) {
-    return new Intl.DateTimeFormat("en-IN", {
+    const locale = i18n ? i18n.localeTag() : "en-IN";
+    return new Intl.DateTimeFormat(locale, {
       timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", hour12: true
     }).format(new Date(iso));
   }
 
   function statusLabel(st) {
-    return { booked: "Booked", arrived: "Arrived", in_service: "In service", completed: "Complete", cancelled: "Cancelled" }[st] || st;
+    return t("status." + st);
   }
 
   async function api(path, opts) {
@@ -110,17 +114,17 @@
     const title = document.getElementById("portal-title");
     const sub = document.getElementById("portal-subtitle");
     if (portalMode === "admin") {
-      eyebrow.textContent = "Salon Owner";
-      title.textContent = "Admin Panel Sign In";
-      sub.textContent = "Authorized salon administrator access only.";
+      eyebrow.textContent = t("p.login.eyebrowAdmin");
+      title.textContent = t("p.login.titleAdmin");
+      sub.textContent = t("p.login.subAdmin");
     } else if (portalMode === "staff") {
-      eyebrow.textContent = "Stylist Workspace";
-      title.textContent = "Staff Panel Sign In";
-      sub.textContent = "Sign in with your salon staff credentials.";
+      eyebrow.textContent = t("p.login.eyebrowStaff");
+      title.textContent = t("p.login.titleStaff");
+      sub.textContent = t("p.login.subStaff");
     } else {
-      eyebrow.textContent = "Maison Élise Software";
-      title.textContent = "Team Sign In";
-      sub.textContent = "Sign in with your Admin or Staff account.";
+      eyebrow.textContent = t("p.login.eyebrow");
+      title.textContent = t("p.login.title");
+      sub.textContent = t("p.login.sub");
     }
   }
 
@@ -188,7 +192,7 @@
 
     const waPill = document.getElementById("dash-wa-pill");
     if (waPill) {
-      waPill.textContent = "WhatsApp: " + (data.whatsapp_configured ? "Live ✓" : "Demo Mode");
+      waPill.textContent = data.whatsapp_configured ? t("p.qa.waLive") : t("p.qa.waDemo");
     }
 
     const statusPillsEl = document.getElementById("admin-status-pills");
@@ -196,10 +200,10 @@
       statusPillsEl.replaceChildren();
       const sc = data.status_counts || {};
       [
-        { label: "Booked", count: sc.booked || 0 },
-        { label: "Arrived", count: sc.arrived || 0 },
-        { label: "In Service", count: sc.in_service || 0 },
-        { label: "Completed", count: sc.completed || 0 }
+        { label: statusLabel("booked"), count: sc.booked || 0 },
+        { label: statusLabel("arrived"), count: sc.arrived || 0 },
+        { label: statusLabel("in_service"), count: sc.in_service || 0 },
+        { label: t("status.completedAdmin"), count: sc.completed || 0 }
       ].forEach(function (item) {
         const pill = document.createElement("span");
         pill.className = "pill";
@@ -211,13 +215,13 @@
     const statGrid = document.getElementById("admin-stat-grid");
     statGrid.replaceChildren();
     [
-      { label: "Today's Revenue", value: "₹" + Number(data.summary.revenue_today || 0).toLocaleString("en-IN") },
-      { label: "This Month", value: "₹" + Number(data.summary.month_revenue || 0).toLocaleString("en-IN") },
-      { label: "Total Revenue", value: "₹" + Number(data.summary.total_revenue_all || 0).toLocaleString("en-IN") },
-      { label: "Pending Today", value: data.summary.pending_today || 0 },
-      { label: "Completion Rate", value: (data.summary.completion_rate || 0) + "%" },
-      { label: "Total Customers", value: data.summary.total_customers || 0 },
-      { label: "Active Staff", value: data.summary.active_staff_count || 0 }
+      { label: t("p.kpi.todayRev"), value: "₹" + Number(data.summary.revenue_today || 0).toLocaleString("en-IN") },
+      { label: t("p.kpi.monthRev"), value: "₹" + Number(data.summary.month_revenue || 0).toLocaleString("en-IN") },
+      { label: t("p.kpi.totalRev"), value: "₹" + Number(data.summary.total_revenue_all || 0).toLocaleString("en-IN") },
+      { label: t("p.kpi.pendingToday"), value: data.summary.pending_today || 0 },
+      { label: t("p.kpi.completion"), value: (data.summary.completion_rate || 0) + "%" },
+      { label: t("p.kpi.totalCust"), value: data.summary.total_customers || 0 },
+      { label: t("p.kpi.activeStaff"), value: data.summary.active_staff_count || 0 }
     ].forEach(function (st) {
       const card = document.createElement("div");
       card.className = "stat-card";
@@ -267,7 +271,7 @@
           doneBtn.type = "button";
           doneBtn.className = "button";
           doneBtn.style.cssText = "padding:6px 12px;font-size:12px;";
-          doneBtn.textContent = "Complete ✓";
+          doneBtn.textContent = t("p.staff.completeBtn");
           doneBtn.addEventListener("click", async function () {
             const res = await api("api/staff/appointments/" + encodeURIComponent(a.id) + "/status", {
               method: "POST",
@@ -326,7 +330,7 @@
     walkinStaff.replaceChildren();
     const anyOpt = document.createElement("option");
     anyOpt.value = "any";
-    anyOpt.textContent = "Any active stylist";
+    anyOpt.textContent = t("p.walkin.anySty");
     walkinStaff.appendChild(anyOpt);
     data.staff.filter(function (st) { return st.is_active; }).forEach(function (st) {
       const opt = document.createElement("option");
@@ -687,7 +691,7 @@
 
     if (!filtered.length) {
       list.innerHTML = "<div style='padding:20px;text-align:center;color:var(--muted);'>" +
-        ((lastStaffData.appointments || []).length ? "No appointments match your filter." : "No upcoming appointments assigned to you.") + "</div>";
+        ((lastStaffData.appointments || []).length ? t("p.staff.noMatch") : t("p.staff.noAppts")) + "</div>";
       return;
     }
 
@@ -713,13 +717,13 @@
       const noteInput = document.createElement("input");
       noteInput.type = "text";
       noteInput.className = "staff-note-input";
-      noteInput.placeholder = "Add note (formula, preference…)";
+      noteInput.placeholder = t("p.staff.notePh");
       noteInput.value = a.note || "";
       const saveNoteBtn = document.createElement("button");
       saveNoteBtn.type = "button";
       saveNoteBtn.className = "small-btn";
       saveNoteBtn.style.padding = "4px 10px";
-      saveNoteBtn.textContent = "Save";
+      saveNoteBtn.textContent = t("p.staff.save");
       saveNoteBtn.addEventListener("click", async function () {
         await api("api/staff/appointments/" + encodeURIComponent(a.id) + "/note", {
           method: "POST",
@@ -767,7 +771,7 @@
         doneBtn.type = "button";
         doneBtn.className = "button";
         doneBtn.style.padding = "7px 14px";
-        doneBtn.textContent = "Complete ✓";
+        doneBtn.textContent = t("p.staff.completeBtn");
         doneBtn.addEventListener("click", function () { updateStatus("completed"); });
         actions.appendChild(doneBtn);
       }
@@ -790,18 +794,18 @@
     document.getElementById("portal-login-view").hidden = true;
     document.getElementById("admin-view").hidden = true;
     document.getElementById("staff-view").hidden = false;
-    document.getElementById("staff-welcome").textContent = "Welcome, " + data.staff.name;
-    document.getElementById("staff-role-subtitle").textContent = (data.staff.role || "Stylist") + " · Personal live queue & notifications";
+    document.getElementById("staff-welcome").textContent = t("p.staff.welcome", { name: data.staff.name });
+    document.getElementById("staff-role-subtitle").textContent = t("p.staff.sub", { role: data.staff.role || "Stylist" });
     document.getElementById("staff-active-toggle").checked = data.staff.is_active !== false;
 
     const appts = data.appointments || [];
     const statsEl = document.getElementById("staff-stat-grid");
     statsEl.replaceChildren();
     [
-      { label: "Waiting / Arrived", value: appts.filter(function (a) { return a.status === "booked" || a.status === "arrived"; }).length },
-      { label: "In Service", value: appts.filter(function (a) { return a.status === "in_service"; }).length },
-      { label: "Completed", value: appts.filter(function (a) { return a.status === "completed"; }).length },
-      { label: "Today's Revenue", value: "₹" + Number(data.revenue_today || 0).toLocaleString("en-IN") }
+      { label: t("p.staff.waitingArrived"), value: appts.filter(function (a) { return a.status === "booked" || a.status === "arrived"; }).length },
+      { label: t("p.staff.inService"), value: appts.filter(function (a) { return a.status === "in_service"; }).length },
+      { label: t("p.staff.completed"), value: appts.filter(function (a) { return a.status === "completed"; }).length },
+      { label: t("p.kpi.todayRev"), value: "₹" + Number(data.revenue_today || 0).toLocaleString("en-IN") }
     ].forEach(function (st) {
       const card = document.createElement("div");
       card.className = "stat-card";
@@ -831,7 +835,7 @@
     e.preventDefault();
     const statusEl = document.getElementById("login-status");
     statusEl.classList.remove("is-error");
-    statusEl.textContent = "Signing in…";
+    statusEl.textContent = t("p.login.signingIn");
     try {
       const payload = {
         email: document.getElementById("login-email").value.trim(),
@@ -852,28 +856,29 @@
     await api("api/auth/logout", { method: "POST" }).catch(function () {});
     setSession(null);
     showLoginView();
-    document.getElementById("login-status").textContent = "You are signed out.";
+    document.getElementById("login-status").textContent = t("p.login.signedOut");
   }
   document.getElementById("admin-sign-out").addEventListener("click", signOut);
   document.getElementById("staff-sign-out").addEventListener("click", signOut);
 
   document.getElementById("admin-refresh-btn").addEventListener("click", function () {
-    loadAdminDashboard().then(function () { showToast("Refreshed."); });
+    loadAdminDashboard().then(function () { showToast(t("p.top.refreshed")); });
   });
   document.getElementById("staff-refresh-btn").addEventListener("click", function () {
-    loadStaffDashboard().then(function () { showToast("Refreshed."); });
+    loadStaffDashboard().then(function () { showToast(t("p.top.refreshed")); });
   });
 
   function switchAdminTab(target) {
+    currentAdminTab = target;
     document.querySelectorAll("[data-admin-tab]").forEach(function (b) {
       b.classList.toggle("is-active", b.dataset.adminTab === target);
     });
-    const titles = {
-      overview: "Dashboard", appointments: "Appointments & Walk-in Desk", customers: "Customers",
-      staff: "Stylists & Work Reports", services: "Services & Pricing", notifications: "Notifications",
-      whatsapp: "WhatsApp OTP Setup", admins: "Admin Accounts"
+    const titleKeys = {
+      overview: "p.nav.overview", appointments: "p.nav.appointments", customers: "p.nav.customers",
+      staff: "p.nav.staff", services: "p.nav.services", notifications: "p.nav.notifications",
+      whatsapp: "p.nav.whatsapp", admins: "p.nav.admins"
     };
-    document.getElementById("admin-section-title").textContent = titles[target] || "Dashboard";
+    document.getElementById("admin-section-title").textContent = t(titleKeys[target] || "p.nav.overview");
     ["overview", "appointments", "customers", "staff", "services", "notifications", "whatsapp", "admins"].forEach(function (sec) {
       document.getElementById("admin-tab-" + sec).hidden = target !== sec;
     });
@@ -894,7 +899,7 @@
     walkinStaff.replaceChildren();
     const anyOpt = document.createElement("option");
     anyOpt.value = "any";
-    anyOpt.textContent = "Any active stylist";
+    anyOpt.textContent = t("p.walkin.anySty");
     walkinStaff.appendChild(anyOpt);
     (lastAdminData.staff || [])
       .filter(function (st) { return st.is_active && (!svcId || (st.services || []).indexOf(svcId) !== -1); })
@@ -912,16 +917,16 @@
     const staffId = document.getElementById("walkin-staff").value || "any";
     const dateVal = document.getElementById("walkin-date").value;
     const preview = document.getElementById("walkin-slot-preview");
-    if (!svcId || !dateVal) { preview.textContent = "Select service & date to check slot…"; return; }
+    if (!svcId || !dateVal) { preview.textContent = t("p.walkin.slotPrompt"); return; }
     try {
       const qs = new URLSearchParams({ date: dateVal, serviceId: svcId, staffId: staffId }).toString();
       const res = await api("api/next-slot?" + qs);
       if (!res.slot) {
         preview.style.color = "var(--danger)";
-        preview.textContent = "No active stylist available for this choice.";
+        preview.textContent = t("p.walkin.noSlot");
       } else {
-        preview.style.color = "var(--accent)";
-        preview.textContent = "Next Slot: " + timeLabel(res.slot.starts_at) + " with " + res.slot.staff_name + " (" + res.slot.duration_minutes + " min)";
+        preview.style.color = "var(--primary)";
+        preview.textContent = t("p.walkin.nextSlot", { time: timeLabel(res.slot.starts_at), staff: res.slot.staff_name, min: res.slot.duration_minutes });
       }
     } catch (e) {
       preview.textContent = e.message;
@@ -1127,7 +1132,31 @@
     await loadAdminDashboard();
   });
 
+  function applyPortalLanguage() {
+    if (i18n) i18n.applyDomTranslations(document);
+    if (!document.getElementById("portal-login-view").hidden) showLoginView();
+    if (lastAdminData && !document.getElementById("admin-view").hidden) {
+      switchAdminTab(currentAdminTab);
+      renderAdminSections();
+      refreshWalkinSlot();
+    }
+    if (lastStaffData && !document.getElementById("staff-view").hidden) {
+      document.getElementById("staff-welcome").textContent = t("p.staff.welcome", { name: lastStaffData.staff.name });
+      document.getElementById("staff-role-subtitle").textContent = t("p.staff.sub", { role: lastStaffData.staff.role || "Stylist" });
+      renderStaffAppointments();
+    }
+  }
+
+  document.querySelectorAll("[data-lang-btn]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (!i18n) return;
+      i18n.setLang(btn.getAttribute("data-lang-btn"));
+      applyPortalLanguage();
+    });
+  });
+
   // Boot
+  applyPortalLanguage();
   if (authSession && authSession.token && (portalMode === "auto" || authSession.role === portalMode)) {
     if (authSession.role === "admin") loadAdminDashboard().catch(function () { showLoginView(); });
     else if (authSession.role === "staff") loadStaffDashboard().catch(function () { showLoginView(); });

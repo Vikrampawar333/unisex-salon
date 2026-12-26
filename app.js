@@ -2,6 +2,7 @@
   "use strict";
 
   const config = window.SALON_CONFIG || {};
+  const i18n = window.PUNE_I18N;
   const serviceSelect = document.getElementById("service-select");
   const stylistSelect = document.getElementById("stylist-select");
   const appointmentDate = document.getElementById("appointment-date");
@@ -25,12 +26,25 @@
   let previousFocus = null;
   let pendingServiceName = null;
   let nextSlotRequest = 0;
-  let pendingRequestId = null;
   let bookingInFlight = false;
   let currentQueue = [];
   let visibleQueueCount = 20;
   let queueRequest = 0;
   let lastBooking = null;
+  let lastQueueMeta = null;
+  let selectedServiceCat = "all";
+
+  function t(key, vars) {
+    return i18n ? i18n.t(key, vars) : key;
+  }
+
+  function svcName(name) {
+    return i18n ? i18n.translateService(name) : name;
+  }
+
+  function catName(cat) {
+    return i18n ? i18n.translateCategory(cat) : cat;
+  }
 
   function salonDateKey(date) {
     const parts = new Intl.DateTimeFormat("en-CA", {
@@ -48,11 +62,13 @@
 
   function dateLabel(dateKey, options) {
     const parts = dateKey.split("-").map(Number);
-    return new Date(parts[0], parts[1] - 1, parts[2], 12).toLocaleDateString("en-IN", options);
+    const locale = i18n ? i18n.localeTag() : "en-IN";
+    return new Date(parts[0], parts[1] - 1, parts[2], 12).toLocaleDateString(locale, options);
   }
 
   function timeLabel(timestamp) {
-    return new Intl.DateTimeFormat("en-IN", {
+    const locale = i18n ? i18n.localeTag() : "en-IN";
+    return new Intl.DateTimeFormat(locale, {
       timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", hour12: true
     }).format(new Date(timestamp));
   }
@@ -134,8 +150,8 @@
     if (!quickDatePills) return;
     const today = salonDateKey(new Date());
     const options = [
-      { label: "Today", value: today },
-      { label: "Tomorrow", value: addDays(today, 1) },
+      { label: t("modal.today"), value: today },
+      { label: t("modal.tomorrow"), value: addDays(today, 1) },
       { label: dateLabel(addDays(today, 2), { weekday: "short", day: "numeric", month: "short" }), value: addDays(today, 2) }
     ];
     quickDatePills.replaceChildren();
@@ -165,9 +181,9 @@
     serviceMeta.replaceChildren();
     const pills = [];
     const dur = service.duration_minutes || service.default_duration_minutes;
-    if (dur) pills.push("Duration: " + dur + " min");
+    if (dur) pills.push(t("modal.durPill", { min: dur }));
     if (service.price_inr != null) pills.push("₹" + Number(service.price_inr).toLocaleString("en-IN"));
-    if (service.category) pills.push(service.category);
+    if (service.category) pills.push(catName(service.category));
     if (pills.length === 0) { serviceMeta.hidden = true; return; }
     pills.forEach(function (text) {
       const span = document.createElement("span");
@@ -200,9 +216,9 @@
   function fillServiceSelect(preferredName) {
     const previousValue = serviceSelect.value;
     serviceSelect.replaceChildren();
-    addOption(serviceSelect, "", "Choose a service");
+    addOption(serviceSelect, "", t("modal.chooseSvc"));
     catalog.services.forEach(function (service) {
-      addOption(serviceSelect, service.id, service.name + " · ₹" + Number(service.price_inr).toLocaleString("en-IN"));
+      addOption(serviceSelect, service.id, svcName(service.name) + " · ₹" + Number(service.price_inr).toLocaleString("en-IN"));
     });
     const preferred = catalog.services.find(function (service) { return service.name === preferredName; });
     const stillAvailable = catalog.services.some(function (service) { return service.id === previousValue; });
@@ -235,7 +251,7 @@
       queue.className = "staff-pick-queue";
       const qCount = staff.queue_count || 0;
       const wMin = staff.wait_minutes || 0;
-      queue.textContent = qCount === 0 ? "Available now" : (qCount + " waiting · ~" + wMin + "m");
+      queue.textContent = qCount === 0 ? t("modal.availNow") : t("modal.waiting", { count: qCount, min: wMin });
       card.append(name, role, queue);
       card.addEventListener("click", function () {
         stylistSelect.value = staff.id;
@@ -250,7 +266,7 @@
     const previousValue = stylistSelect.value;
     const serviceId = serviceSelect.value;
     stylistSelect.replaceChildren();
-    addOption(stylistSelect, "any", "Any available stylist");
+    addOption(stylistSelect, "any", t("modal.anySty"));
     const matchingStaff = catalog.staff.filter(function (staff) {
       return staff.is_active !== false && staff.services.some(function (service) { return service.service_id === serviceId; });
     });
@@ -260,8 +276,6 @@
     stylistSelect.value = matchingStaff.some(function (s) { return s.id === previousValue; }) ? previousValue : "any";
     renderBookingStaffCards(matchingStaff);
   }
-
-  let selectedServiceCat = "all";
 
   function renderServiceCategoryTabs() {
     const tabsEl = document.getElementById("service-cat-tabs");
@@ -277,7 +291,7 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "cat-tab" + (selectedServiceCat === cat ? " is-active" : "");
-      btn.textContent = cat === "all" ? "All" : cat;
+      btn.textContent = cat === "all" ? t("svc.all") : catName(cat);
       btn.addEventListener("click", function () {
         selectedServiceCat = cat;
         renderServiceCategoryTabs();
@@ -298,34 +312,64 @@
     const filtered = catalog.services.filter(function (service) {
       const cat = (service.category || "Salon").trim();
       if (selectedServiceCat !== "all" && cat !== selectedServiceCat) return false;
-      if (sq && (service.name + " " + cat).toLowerCase().indexOf(sq) === -1) return false;
+      if (sq && (service.name + " " + svcName(service.name) + " " + cat + " " + catName(cat)).toLowerCase().indexOf(sq) === -1) return false;
       return true;
     });
 
     if (countEl) {
-      countEl.textContent = "Showing " + filtered.length + " of " + catalog.services.length;
+      countEl.textContent = t("svc.showingCount", { shown: filtered.length, total: catalog.services.length });
     }
 
     grid.replaceChildren();
     if (!filtered.length) {
-      grid.innerHTML = '<div style="grid-column:1/-1;padding:24px;text-align:center;color:var(--muted);">No services match your search.</div>';
+      grid.innerHTML = '<div style="grid-column:1/-1;padding:28px;text-align:center;color:var(--muted);">' + t("svc.noMatch") + '</div>';
       return;
     }
     filtered.forEach(function (service) {
       const card = document.createElement("article");
       card.className = "service-card";
       const dur = service.default_duration_minutes || service.duration_minutes || 45;
-      const cat = service.category || "Salon";
-      card.innerHTML =
-        '<div><span class="service-tag">' + cat + '</span><h3>' + service.name + '</h3>' +
-        '<p>Tailored salon care with live stylist availability and exact arrival timing.</p></div>' +
-        '<div><div class="service-meta"><span>From ' + dur + ' minutes</span><strong>₹' + Number(service.price_inr).toLocaleString("en-IN") + '</strong></div>' +
-        '<button class="button" style="width:100%;margin-top:14px;" type="button" data-book-service="' + service.name.replace(/"/g, "&quot;") + '">Book This Service ↗</button></div>';
-      card.querySelector("[data-book-service]").addEventListener("click", function () {
-        openBooking(service.name);
-      });
+      const cat = catName(service.category || "Salon");
+      const displayTitle = svcName(service.name);
+
+      const top = document.createElement("div");
+      const tag = document.createElement("span");
+      tag.className = "service-tag";
+      tag.textContent = cat;
+      const h3 = document.createElement("h3");
+      h3.textContent = displayTitle;
+      const desc = document.createElement("p");
+      desc.textContent = t("svc.cardDesc");
+      top.append(tag, h3, desc);
+
+      const bottom = document.createElement("div");
+      const meta = document.createElement("div");
+      meta.className = "service-meta";
+      const durSpan = document.createElement("span");
+      durSpan.textContent = t("svc.fromMin", { min: dur });
+      const priceStrong = document.createElement("strong");
+      priceStrong.textContent = "₹" + Number(service.price_inr).toLocaleString("en-IN");
+      meta.append(durSpan, priceStrong);
+
+      const btn = document.createElement("button");
+      btn.className = "button";
+      btn.style.cssText = "width:100%;margin-top:14px;";
+      btn.type = "button";
+      btn.textContent = t("svc.bookBtn");
+      btn.addEventListener("click", function () { openBooking(service.name); });
+
+      bottom.append(meta, btn);
+      card.append(top, bottom);
       grid.appendChild(card);
     });
+  }
+
+  function updateSetupStatusText() {
+    if (catalog.services.length === 0 || catalog.staff.length === 0) {
+      setStatus(bookingSetupStatus, t("modal.noStaffSvc"), true);
+    } else {
+      setStatus(bookingSetupStatus, t("modal.connected"), false);
+    }
   }
 
   async function loadCatalog() {
@@ -337,11 +381,7 @@
     fillServiceSelect(bookingBackdrop.classList.contains("is-open") ? pendingServiceName : null);
     fillStylistSelect();
     updateServiceCards();
-    if (catalog.services.length === 0 || catalog.staff.length === 0) {
-      setStatus(bookingSetupStatus, "No active stylists or services available right now.", true);
-    } else {
-      setStatus(bookingSetupStatus, "Live availability connected. Choose a stylist or let us find the earliest one.", false);
-    }
+    updateSetupStatusText();
     if (bookingBackdrop.classList.contains("is-open") && serviceSelect.value) refreshNextSlot();
   }
 
@@ -354,14 +394,14 @@
     bookingBackdrop.classList.add("is-open");
     bookingBackdrop.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
-    pendingRequestId = null;
     bookingInFlight = false;
-    bookingSubmit.innerHTML = 'Confirm my appointment <span aria-hidden="true">↗</span>';
+    bookingSubmit.textContent = t("modal.submit");
     configureDates();
     fillServiceSelect(serviceName);
     fillStylistSelect();
     updateServiceMeta();
-    slotPreview.textContent = "Choose a service and day to check the next available time.";
+    slotPreview.classList.remove("is-available", "is-unavailable");
+    slotPreview.textContent = t("modal.slotPrompt");
     bookingSubmit.disabled = catalog.services.length === 0 || catalog.staff.length === 0;
     document.querySelector("#booking-backdrop .modal-close").focus();
     if (serviceSelect.value) refreshNextSlot();
@@ -369,7 +409,7 @@
 
   function closeBackdrop(backdrop) {
     if (backdrop === bookingBackdrop && bookingInFlight) {
-      showToast("Finishing your booking. Please wait a moment.");
+      showToast(t("modal.finishing"));
       return;
     }
     backdrop.classList.remove("is-open");
@@ -384,12 +424,12 @@
     if (!serviceSelect.value || !appointmentDate.value) {
       bookingSubmit.disabled = true;
       slotPreview.classList.remove("is-available", "is-unavailable");
-      slotPreview.textContent = "Choose a service and day to check the next available time.";
+      slotPreview.textContent = t("modal.slotPrompt");
       return;
     }
     bookingSubmit.disabled = true;
     slotPreview.classList.remove("is-available", "is-unavailable");
-    slotPreview.textContent = "Checking live stylist availability…";
+    slotPreview.textContent = t("modal.checkingSlot");
     try {
       const slot = await callRpc("get_next_available_slot", {
         p_date: appointmentDate.value,
@@ -399,13 +439,16 @@
       if (requestId !== nextSlotRequest) return;
       if (!slot) {
         slotPreview.classList.add("is-unavailable");
-        slotPreview.textContent = "No appointment is available for this choice. Try another day or select any available stylist.";
+        slotPreview.textContent = t("modal.noSlot");
         return;
       }
       slotPreview.classList.add("is-available");
-      slotPreview.textContent = "Arrive at " + timeLabel(slot.starts_at) + " with " + slot.staff_name +
-        " · estimated finish " + finishTimeLabel(slot.starts_at, slot.duration_minutes) +
-        " (" + slot.duration_minutes + " minutes). Time is checked again when you confirm.";
+      slotPreview.textContent = t("modal.slotFound", {
+        time: timeLabel(slot.starts_at),
+        staff: slot.staff_name,
+        finish: finishTimeLabel(slot.starts_at, slot.duration_minutes),
+        min: slot.duration_minutes
+      });
       bookingSubmit.disabled = false;
     } catch (error) {
       if (requestId !== nextSlotRequest) return;
@@ -428,16 +471,19 @@
     ticket.replaceChildren();
     ticket.appendChild(document.createTextNode("#" + booking.token));
     const caption = document.createElement("small");
-    caption.textContent = "Your ticket number";
+    caption.textContent = t("modal.ticketCaption");
     ticket.appendChild(caption);
 
     const summary = document.getElementById("booking-summary");
-    summary.textContent = booking.service_name + " · " +
-      dateLabel(salonDateKey(new Date(booking.starts_at)), { weekday: "long", day: "numeric", month: "long" }) +
-      " · arrive " + timeLabel(booking.starts_at) + " · expected finish " +
-      finishTimeLabel(booking.starts_at, booking.duration_minutes) + " · " + booking.staff_name +
-      " · " + booking.duration_minutes + " minutes" +
-      (booking.booking_code ? " · Booking code " + booking.booking_code : "");
+    summary.textContent = t("modal.summaryLine", {
+      service: svcName(booking.service_name),
+      date: dateLabel(salonDateKey(new Date(booking.starts_at)), { weekday: "long", day: "numeric", month: "long" }),
+      time: timeLabel(booking.starts_at),
+      finish: finishTimeLabel(booking.starts_at, booking.duration_minutes),
+      staff: booking.staff_name,
+      min: booking.duration_minutes,
+      code: booking.booking_code ? t("modal.bookingCode", { code: booking.booking_code }) : ""
+    });
     bookingFormView.style.display = "none";
     bookingSuccess.classList.add("is-visible");
     document.getElementById("booking-done").focus();
@@ -451,7 +497,7 @@
 
     bookingSubmit.disabled = true;
     bookingInFlight = true;
-    bookingSubmit.textContent = "Confirming your appointment…";
+    bookingSubmit.textContent = t("modal.confirming");
     try {
       const result = await callRpc("create_booking", {
         p_date: appointmentDate.value,
@@ -461,7 +507,7 @@
         p_customer_phone: guestPhone
       });
       if (!result || !result.token || !result.starts_at) {
-        throw new Error("The booking service returned an incomplete confirmation.");
+        throw new Error(t("modal.incomplete"));
       }
       showBookingConfirmation(result);
       loadCatalog().catch(function () {});
@@ -471,12 +517,12 @@
       bookingSubmit.disabled = false;
     } finally {
       bookingInFlight = false;
-      bookingSubmit.innerHTML = 'Confirm my appointment <span aria-hidden="true">↗</span>';
+      bookingSubmit.textContent = t("modal.submit");
     }
   }
 
   function statusLabel(status) {
-    return { booked: "Booked", arrived: "Arrived", in_service: "In service", completed: "Complete", cancelled: "Cancelled" }[status] || status;
+    return t("status." + status);
   }
 
   function renderQueue() {
@@ -497,12 +543,12 @@
       const empty = document.createElement("div");
       empty.className = "queue-empty";
       if (currentQueue.length > 0 && (query || statusFilter !== "all")) {
-        empty.textContent = "No tickets match your current search or filter.";
+        empty.textContent = t("queue.noMatch");
         const clearBtn = document.createElement("button");
         clearBtn.type = "button";
         clearBtn.className = "staff-small-button";
         clearBtn.style.marginLeft = "10px";
-        clearBtn.textContent = "Clear filters";
+        clearBtn.textContent = t("queue.clearFilters");
         clearBtn.addEventListener("click", function () {
           if (queueSearch) queueSearch.value = "";
           if (queueStatusFilter) queueStatusFilter.value = "all";
@@ -510,7 +556,7 @@
         });
         empty.appendChild(clearBtn);
       } else {
-        empty.textContent = "No appointments booked for this day yet. You could be the first.";
+        empty.textContent = t("queue.emptyDay");
       }
       queueList.appendChild(empty);
       return;
@@ -526,7 +572,7 @@
       const staff = document.createElement("span");
       staff.textContent = appointment.staff_name;
       const status = document.createElement("span");
-      status.className = "queue-status";
+      status.className = "queue-status st-" + appointment.status;
       status.textContent = statusLabel(appointment.status);
       row.append(ticket, time, staff, status);
       queueList.appendChild(row);
@@ -536,27 +582,65 @@
       const more = document.createElement("button");
       more.type = "button";
       more.className = "staff-small-button queue-more";
-      more.textContent = "Show more tickets";
+      more.textContent = t("queue.showMore");
       more.addEventListener("click", function () { visibleQueueCount += 20; renderQueue(); });
       queueList.appendChild(more);
     }
   }
 
+  function updateQueueSummaryText() {
+    if (!lastQueueMeta) return;
+    queueSummary.innerHTML = '<span class="live-dot"></span><span></span>';
+    queueSummary.lastElementChild.textContent = t("queue.summary", {
+      booked: lastQueueMeta.booked_count,
+      next: lastQueueMeta.next_token
+    });
+  }
+
   async function loadQueue() {
     const requestId = ++queueRequest;
-    queueSummary.textContent = "Refreshing live queue…";
+    queueSummary.innerHTML = '<span class="live-dot"></span><span></span>';
+    queueSummary.lastElementChild.textContent = t("queue.refreshing");
     try {
       const data = await callRpc("get_public_queue", { p_date: queueDate.value });
       if (requestId !== queueRequest) return;
       currentQueue = Array.isArray(data.appointments) ? data.appointments : [];
       visibleQueueCount = 20;
-      queueSummary.textContent = data.booked_count + " tickets · next number #" + data.next_token;
+      lastQueueMeta = { booked_count: data.booked_count, next_token: data.next_token };
+      updateQueueSummaryText();
       renderQueue();
     } catch (error) {
       if (requestId !== queueRequest) return;
-      queueSummary.textContent = "Could not load live queue: " + errorMessage(error);
+      queueSummary.textContent = t("queue.err", { err: errorMessage(error) });
     }
   }
+
+  function applyLanguage() {
+    if (i18n) i18n.applyDomTranslations(document);
+    const footerEl = document.getElementById("footer-copy-text");
+    if (footerEl) {
+      footerEl.textContent = t("footer.copy", { year: String(new Date().getFullYear()) });
+    }
+    fillServiceSelect(bookingBackdrop.classList.contains("is-open") ? pendingServiceName : null);
+    fillStylistSelect();
+    renderQuickDatePills();
+    updateServiceMeta();
+    updateServiceCards();
+    updateSetupStatusText();
+    updateQueueSummaryText();
+    renderQueue();
+    if (bookingBackdrop.classList.contains("is-open") && serviceSelect.value) {
+      refreshNextSlot();
+    }
+  }
+
+  document.querySelectorAll("[data-lang-btn]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (!i18n) return;
+      i18n.setLang(btn.getAttribute("data-lang-btn"));
+      applyLanguage();
+    });
+  });
 
   document.querySelectorAll("[data-open-booking]").forEach(function (button) {
     button.addEventListener("click", function () { openBooking(); });
@@ -587,7 +671,7 @@
     if (!lastBooking || !lastBooking.id) { closeBackdrop(bookingBackdrop); return; }
     try {
       await callRpc("cancel_appointment", { p_appointment_id: lastBooking.id });
-      showToast("Ticket #" + lastBooking.token + " cancelled.");
+      showToast(t("modal.cancelled", { token: lastBooking.token }));
       closeBackdrop(bookingBackdrop);
       loadQueue().catch(function () {});
     } catch (error) {
@@ -628,7 +712,6 @@
   }
   bookingForm.addEventListener("submit", submitBooking);
   queueDate.addEventListener("change", loadQueue);
-  document.getElementById("copyright-year").textContent = String(new Date().getFullYear());
 
   const menuToggle = document.querySelector(".menu-toggle");
   const nav = document.getElementById("site-nav");
@@ -645,6 +728,7 @@
   });
 
   configureDates();
+  applyLanguage();
   loadCatalog().catch(function (error) {
     setStatus(bookingSetupStatus, "Could not load live booking: " + errorMessage(error), true);
   });

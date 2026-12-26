@@ -3,34 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fbf8f3">
-  <title>Maison Élise — Team Management Software</title>
+  <meta name="theme-color" content="#133c30">
+  <title>Chatbot Structure</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #fbf8f3;
-      --surface: #fffdf9;
-      --surface-soft: #f3ede2;
-      --ink: #191714;
-      --muted: #766f64;
-      --accent: #8f6936;
-      --accent-hover: #755429;
-      --accent-soft: #f2e8d9;
-      --border: #e8e0d2;
-      --danger: #a63a30;
+      --bg: #f4f3ee;
+      --surface: #ffffff;
+      --surface-soft: #eae8e0;
+      --ink: #121c18;
+      --muted: #5b6761;
+      --primary: #133c30;
+      --primary-hover: #0e2e24;
+      --accent: #c4954a;
+      --accent-hover: #ad7f37;
+      --accent-soft: #f4ead7;
+      --primary-soft: #e6efec;
+      --border: #dfe0d8;
+      --danger: #b53a2f;
       --danger-soft: #fdf0ee;
-      --radius: 14px;
-      --shadow: 0 12px 32px rgba(25, 23, 20, 0.06);
-      --serif: "Playfair Display", Georgia, serif;
-      --sans: "DM Sans", system-ui, -apple-system, sans-serif;
+      --radius: 16px;
+      --shadow: 0 14px 36px rgba(18, 28, 24, 0.06);
+      --serif: "Cormorant Garamond", "Noto Sans Devanagari", Georgia, serif;
+      --sans: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
     body {
       margin: 0;
       background: var(--bg);
+      background-image: radial-gradient(circle at 85% 10%, rgba(196, 149, 74, 0.09), transparent 36%);
       color: var(--ink);
       font-family: var(--sans);
       line-height: 1.5;
@@ -39,20 +43,33 @@
     button, input, select { font: inherit; color: inherit; }
     a { color: inherit; text-decoration: none; }
 
+    .lang-switch {
+      display: inline-flex; align-items: center;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; padding: 3px; gap: 2px;
+    }
+    .lang-btn {
+      border: none; background: transparent; padding: 4px 8px;
+      border-radius: 999px; font-size: 11px; font-weight: 700;
+      color: var(--muted); cursor: pointer;
+    }
+    .lang-btn:hover { color: var(--ink); }
+    .lang-btn.is-active { background: var(--primary); color: #fff; }
+
     .button {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 10px 18px; border-radius: 999px; border: none;
-      background: var(--accent); color: #fff; font-size: 13.5px; font-weight: 600;
+      padding: 10px 18px; border-radius: 10px; border: none;
+      background: var(--primary); color: #fff; font-size: 13.5px; font-weight: 700;
       cursor: pointer; transition: background 0.15s, transform 0.15s;
     }
-    .button:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); }
+    .button:hover:not(:disabled) { background: var(--primary-hover); transform: translateY(-1px); }
     .button:disabled { opacity: 0.55; cursor: not-allowed; }
     .small-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border);
+      padding: 7px 13px; border-radius: 10px; border: 1px solid var(--border);
       background: var(--surface); font-size: 12.5px; font-weight: 600; cursor: pointer;
     }
-    .small-btn:hover { background: var(--surface-soft); border-color: var(--accent); }
+    .small-btn:hover { background: var(--surface-soft); border-color: var(--primary); }
     .danger-ghost { color: var(--danger); border-color: #ebc8c4; }
     .danger-ghost:hover { background: var(--danger-soft); border-color: var(--danger); }
 
@@ -60,62 +77,72 @@
       width: 100%; padding: 10px 12px; border-radius: 10px;
       border: 1px solid var(--border); background: var(--bg); font-size: 13.5px;
     }
-    .input-field:focus, .select-field:focus { outline: 2px solid rgba(61, 79, 57, 0.25); border-color: var(--accent); }
-    .form-label { display: block; font-size: 12px; font-weight: 600; margin: 10px 0 5px; }
+    .input-field:focus, .select-field:focus { outline: 2px solid rgba(19, 60, 48, 0.2); border-color: var(--primary); }
+    .form-label { display: block; font-size: 12px; font-weight: 700; margin: 10px 0 5px; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .eyebrow {
-      display: inline-block; font-size: 11px; font-weight: 700;
-      letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px;
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      background: var(--primary-soft); font-size: 11px; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase; color: var(--primary); margin-bottom: 8px;
     }
 
     /* Full-Screen Login */
     .login-screen {
       min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
+      background: radial-gradient(circle at 20% 20%, rgba(19, 60, 48, 0.1), transparent 45%), var(--bg);
     }
     .login-card {
-      width: 100%; max-width: 430px; background: var(--surface);
+      width: 100%; max-width: 440px; background: var(--surface);
       border: 1px solid var(--border); border-radius: 22px; padding: 34px; box-shadow: var(--shadow);
     }
-    .login-card h1 { font-family: var(--serif); font-size: 30px; font-weight: 500; margin: 0 0 6px; }
+    .login-top-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;
+    }
+    .login-card h1 { font-family: var(--serif); font-size: 32px; font-weight: 700; margin: 0 0 6px; }
     .login-sub { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
     .status-msg { font-size: 13px; color: var(--muted); min-height: 18px; margin: 8px 0; }
-    .status-msg.is-error { color: var(--danger); font-weight: 500; }
+    .status-msg.is-error { color: var(--danger); font-weight: 600; }
 
-    /* App Shell */
-    .app-shell { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+    /* App Shell with Dark Emerald Sidebar */
+    .app-shell { display: grid; grid-template-columns: 256px 1fr; min-height: 100vh; }
     .sidebar {
-      background: var(--surface); border-right: 1px solid var(--border);
+      background: linear-gradient(180deg, #103228, #0c261e);
+      color: #eef3f0;
       padding: 22px 14px; display: flex; flex-direction: column; justify-content: space-between;
       position: sticky; top: 0; height: 100vh;
     }
-    .brand { padding: 0 10px 18px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
-    .brand strong { font-family: var(--serif); font-size: 21px; display: block; line-height: 1.1; }
-    .brand small { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .brand { padding: 0 10px 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); margin-bottom: 14px; }
+    .brand strong { font-family: var(--serif); font-size: 24px; display: block; line-height: 1.05; color: #fff; }
+    .brand small { font-size: 11px; color: #d8ab60; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
     .nav-list { display: flex; flex-direction: column; gap: 4px; }
     .nav-btn {
       display: flex; align-items: center; justify-content: space-between; width: 100%;
       padding: 10px 12px; border-radius: 10px; border: none; background: transparent;
-      color: var(--muted); font-size: 13.5px; font-weight: 500; text-align: left; cursor: pointer;
+      color: #bfd0c9; font-size: 13.5px; font-weight: 500; text-align: left; cursor: pointer;
+      transition: background 0.15s, color 0.15s;
     }
-    .nav-btn:hover { background: var(--surface-soft); color: var(--ink); }
-    .nav-btn.is-active { background: var(--accent); color: #fff; font-weight: 600; }
-    .nav-badge { padding: 2px 7px; border-radius: 999px; background: rgba(0, 0, 0, 0.07); font-size: 11px; }
-    .nav-btn.is-active .nav-badge { background: rgba(255, 255, 255, 0.22); color: #fff; }
-    .sidebar-foot { display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+    .nav-btn.is-active { background: var(--accent); color: #121c18; font-weight: 700; }
+    .nav-badge { padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); color: #fff; font-size: 11px; }
+    .nav-btn.is-active .nav-badge { background: rgba(18, 28, 24, 0.18); color: #121c18; }
+    .sidebar-foot { display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+    .sidebar-foot .small-btn { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.15); color: #fff; }
+    .sidebar-foot .small-btn:hover { background: rgba(255, 255, 255, 0.16); }
+    .sidebar-foot .danger-ghost { color: #ffb4ad; border-color: rgba(255, 180, 173, 0.35); }
 
     .main-area { display: flex; flex-direction: column; min-width: 0; }
     .topbar {
       position: sticky; top: 0; z-index: 20;
       display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
-      padding: 14px 28px; background: rgba(250, 248, 245, 0.92); backdrop-filter: blur(10px);
+      padding: 14px 28px; background: rgba(244, 243, 238, 0.92); backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
-    .topbar h2 { font-family: var(--serif); font-size: 22px; font-weight: 500; margin: 0; }
-    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .topbar h2 { font-family: var(--serif); font-size: 26px; font-weight: 700; margin: 0; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .live-pill {
       display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
-      border-radius: 999px; background: var(--accent-soft); color: var(--accent);
-      font-size: 12px; font-weight: 600;
+      border-radius: 999px; background: var(--primary-soft); color: var(--primary);
+      font-size: 12px; font-weight: 700;
     }
     .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #22a053; }
     .content { padding: 24px 28px; max-width: 1320px; width: 100%; }
@@ -123,33 +150,34 @@
     /* Cards, Tables, Charts */
     .panel-card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+      border-radius: var(--radius); padding: 20px; margin-bottom: 20px; box-shadow: 0 6px 20px rgba(18, 28, 24, 0.04);
     }
     .panel-card h3 { margin: 0 0 12px; font-size: 16px; font-weight: 700; }
     .stat-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 20px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 14px; margin-bottom: 20px;
     }
     .stat-card {
       padding: 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+      border-top: 3px solid var(--primary);
+      box-shadow: 0 4px 14px rgba(18, 28, 24, 0.03);
     }
     .stat-card strong { display: block; font-size: 24px; color: var(--ink); }
-    .stat-card span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .stat-card span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
 
     .mini-chart {
       display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; align-items: end;
-      height: 140px; padding: 14px 12px 8px; background: var(--bg);
+      height: 145px; padding: 14px 12px 8px; background: var(--bg);
       border: 1px solid var(--border); border-radius: 12px;
     }
     .mini-bar-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
-    .mini-bar { width: 100%; max-width: 38px; min-height: 6px; border-radius: 6px 6px 2px 2px; background: var(--accent); }
+    .mini-bar { width: 100%; max-width: 38px; min-height: 6px; border-radius: 6px 6px 2px 2px; background: var(--primary); }
     .mini-bar-label { font-size: 11px; color: var(--muted); }
-    .mini-bar-val { font-size: 11px; font-weight: 600; }
+    .mini-bar-val { font-size: 11px; font-weight: 700; }
 
-    .schedule-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .schedule-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; }
     .stylist-col { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
-    .stylist-col-head { font-size: 13.5px; font-weight: 700; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--border); }
-    .slot-block { padding: 8px 10px; border-radius: 8px; background: var(--accent-soft); border-left: 3px solid var(--accent); font-size: 12px; margin-bottom: 6px; }
+    .stylist-col-head { font-size: 13.5px; font-weight: 700; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--border); color: var(--primary); }
+    .slot-block { padding: 8px 10px; border-radius: 8px; background: var(--primary-soft); border-left: 3px solid var(--primary); font-size: 12px; margin-bottom: 6px; }
     .slot-block strong { display: block; }
     .slot-block small { color: var(--muted); }
 
@@ -161,37 +189,37 @@
     .admin-table td { padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
     .staff-row {
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-      padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); margin-bottom: 8px; font-size: 13.5px;
+      padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); margin-bottom: 8px; font-size: 13.5px;
     }
     .staff-row small { display: block; color: var(--muted); font-size: 12px; }
     .pill {
       display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px;
       background: var(--surface-soft); font-size: 12px; font-weight: 600;
     }
-    .pill-accent { background: var(--accent-soft); color: var(--accent); }
+    .pill-accent { background: var(--accent-soft); color: #6c4d1a; font-weight: 700; }
     .quick-date-pill {
       padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--surface); font-size: 12px; font-weight: 500; cursor: pointer;
+      background: var(--surface); font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .quick-date-pill.is-active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .quick-date-pill.is-active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .whatsapp-bar {
       margin-bottom: 16px; padding: 12px 16px; border-radius: 12px;
       background: #e7f6ec; border: 1px solid #9bd3ae;
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13.5px;
     }
-    .whatsapp-btn { padding: 7px 14px; border-radius: 999px; background: #1f7a3e; color: #fff; font-size: 12px; font-weight: 600; }
+    .whatsapp-btn { padding: 7px 14px; border-radius: 999px; background: #1f7a3e; color: #fff; font-size: 12px; font-weight: 700; }
     .notif-list { display: flex; flex-direction: column; gap: 8px; max-height: 460px; overflow-y: auto; }
-    .notif-item { padding: 10px 12px; border-radius: 8px; background: var(--accent-soft); font-size: 13px; border-left: 3px solid var(--accent); }
+    .notif-item { padding: 10px 12px; border-radius: 10px; background: var(--primary-soft); font-size: 13px; border-left: 3px solid var(--primary); }
 
-    /* Staff Full-Screen Workspace */
+    /* Staff Workspace */
     .staff-page { min-height: 100vh; display: flex; flex-direction: column; }
     .staff-workspace { display: grid; grid-template-columns: 1.55fr 0.95fr; gap: 20px; align-items: start; }
     .staff-appointment-row {
       display: grid; grid-template-columns: 64px 1.15fr 1.35fr auto; gap: 14px; align-items: center;
       padding: 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); margin-bottom: 10px;
     }
-    .staff-appointment-row strong { font-size: 16px; color: var(--accent); }
+    .staff-appointment-row strong { font-size: 16px; color: var(--primary); }
     .staff-appointment-row span { display: block; font-size: 14px; font-weight: 600; }
     .staff-appointment-row small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
     .staff-note-row { display: flex; gap: 6px; margin-top: 6px; }
@@ -199,12 +227,12 @@
     .staff-appt-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
     .active-pill-toggle {
       display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px;
-      border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer;
+      border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-size: 13px; font-weight: 700; cursor: pointer;
     }
 
     .toast {
       position: fixed; bottom: 20px; right: 20px; z-index: 90; padding: 12px 18px;
-      border-radius: 12px; background: var(--ink); color: #fff; font-size: 13.5px;
+      border-radius: 12px; background: var(--primary); color: #fff; font-size: 13.5px; font-weight: 600;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22); opacity: 0; pointer-events: none; transition: opacity 0.2s;
     }
     .toast.is-visible { opacity: 1; pointer-events: auto; }
@@ -215,19 +243,18 @@
     .quick-actions-bar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
       padding: 14px 18px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); margin-bottom: 18px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+      border-radius: var(--radius); margin-bottom: 18px; box-shadow: 0 4px 14px rgba(18, 28, 24, 0.03);
     }
     .svc-bar-row { margin-bottom: 12px; }
     .svc-bar-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
     .svc-bar-track { height: 8px; border-radius: 999px; background: var(--surface-soft); overflow: hidden; }
-    .svc-bar-fill { height: 100%; border-radius: 999px; background: var(--accent); }
+    .svc-bar-fill { height: 100%; border-radius: 999px; background: var(--primary); }
 
     @media (max-width: 960px) {
       .app-shell, .staff-workspace, .dash-split, .form-row { grid-template-columns: 1fr; }
       .sidebar {
         position: sticky; top: 0; z-index: 30; height: auto;
-        padding: 10px 14px; border-right: none; border-bottom: 1px solid var(--border);
-        gap: 10px;
+        padding: 12px 14px; gap: 10px;
       }
       .brand {
         padding: 0; border-bottom: none; margin-bottom: 0;
@@ -239,7 +266,7 @@
         gap: 6px; padding-bottom: 4px; scrollbar-width: none;
       }
       .nav-list::-webkit-scrollbar { display: none; }
-      .nav-btn { width: auto; flex: 0 0 auto; white-space: nowrap; padding: 8px 12px; border: 1px solid var(--border); }
+      .nav-btn { width: auto; flex: 0 0 auto; white-space: nowrap; padding: 8px 12px; border: 1px solid rgba(255, 255, 255, 0.14); }
       .sidebar-foot {
         flex-direction: row; padding-top: 0; border-top: none; gap: 8px;
       }
@@ -269,19 +296,26 @@
   <!-- FULL-SCREEN LOGIN -->
   <div class="login-screen" id="portal-login-view">
     <div class="login-card">
-      <span class="eyebrow" id="portal-eyebrow">Maison Élise Software</span>
-      <h1 id="portal-title">Team Sign In</h1>
-      <p class="login-sub" id="portal-subtitle">Sign in with your Admin or Staff account to manage appointments and live orders.</p>
+      <div class="login-top-row">
+        <span class="eyebrow" id="portal-eyebrow" data-i18n="p.login.eyebrow" style="margin-bottom:0;">Pune Salon Software</span>
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button class="lang-btn is-active" type="button" data-lang-btn="en">EN</button>
+          <button class="lang-btn" type="button" data-lang-btn="hi">हिं</button>
+          <button class="lang-btn" type="button" data-lang-btn="mr">मरा</button>
+        </div>
+      </div>
+      <h1 id="portal-title" data-i18n="p.login.title">Team Sign In</h1>
+      <p class="login-sub" id="portal-subtitle" data-i18n="p.login.sub">Sign in with your Admin or Staff account to manage Pune bookings and live queue.</p>
       <form id="portal-login-form">
-        <label class="form-label" for="login-email">Email</label>
+        <label class="form-label" for="login-email" data-i18n="p.login.email">Email</label>
         <input class="input-field" id="login-email" type="email" autocomplete="username" required>
-        <label class="form-label" for="login-password">Password</label>
+        <label class="form-label" for="login-password" data-i18n="p.login.password">Password</label>
         <input class="input-field" id="login-password" type="password" autocomplete="current-password" required>
         <p class="status-msg" id="login-status" role="status"></p>
-        <button class="button" style="width:100%;margin-top:8px;" type="submit">Sign In →</button>
+        <button class="button" style="width:100%;margin-top:8px;" type="submit" data-i18n="p.login.btn">Sign In →</button>
       </form>
       <div style="margin-top:16px;text-align:center;">
-        <a href="./" style="font-size:13px;color:var(--muted);text-decoration:underline;">← Go to Customer Website</a>
+        <a href="./" style="font-size:13px;color:var(--muted);text-decoration:underline;" data-i18n="p.login.backSite">← Go to Customer Website</a>
       </div>
     </div>
   </div>
@@ -291,23 +325,23 @@
     <aside class="sidebar">
       <div>
         <div class="brand">
-          <strong>Maison Élise</strong>
-          <small>Admin Software</small>
+          <strong data-i18n="p.brand.title">Pune Studio</strong>
+          <small data-i18n="p.brand.sub">Salon Control Center</small>
         </div>
         <nav class="nav-list" aria-label="Admin sections">
-          <button class="nav-btn is-active" type="button" data-admin-tab="overview">Dashboard <span class="nav-badge" id="abadge-today">0</span></button>
-          <button class="nav-btn" type="button" data-admin-tab="appointments">Appointments <span class="nav-badge" id="abadge-appts">0</span></button>
-          <button class="nav-btn" type="button" data-admin-tab="customers">Customers <span class="nav-badge" id="abadge-customers">0</span></button>
-          <button class="nav-btn" type="button" data-admin-tab="staff">Stylists (Staff) <span class="nav-badge" id="abadge-staff">0</span></button>
-          <button class="nav-btn" type="button" data-admin-tab="services">Services <span class="nav-badge" id="abadge-services">0</span></button>
-          <button class="nav-btn" type="button" data-admin-tab="notifications">Notifications <span class="nav-badge" id="abadge-notifs">0</span></button>
-          <button class="nav-btn" type="button" data-admin-tab="whatsapp">WhatsApp OTP <span class="nav-badge" id="abadge-wa">Demo</span></button>
-          <button class="nav-btn" type="button" data-admin-tab="admins">Admin Accounts <span class="nav-badge" id="abadge-admins">1</span></button>
+          <button class="nav-btn is-active" type="button" data-admin-tab="overview"><span data-i18n="p.nav.overview">Dashboard</span> <span class="nav-badge" id="abadge-today">0</span></button>
+          <button class="nav-btn" type="button" data-admin-tab="appointments"><span data-i18n="p.nav.appointments">Appointments</span> <span class="nav-badge" id="abadge-appts">0</span></button>
+          <button class="nav-btn" type="button" data-admin-tab="customers"><span data-i18n="p.nav.customers">Customers</span> <span class="nav-badge" id="abadge-customers">0</span></button>
+          <button class="nav-btn" type="button" data-admin-tab="staff"><span data-i18n="p.nav.staff">Stylists (Staff)</span> <span class="nav-badge" id="abadge-staff">0</span></button>
+          <button class="nav-btn" type="button" data-admin-tab="services"><span data-i18n="p.nav.services">Services</span> <span class="nav-badge" id="abadge-services">0</span></button>
+          <button class="nav-btn" type="button" data-admin-tab="notifications"><span data-i18n="p.nav.notifications">Notifications</span> <span class="nav-badge" id="abadge-notifs">0</span></button>
+          <button class="nav-btn" type="button" data-admin-tab="whatsapp"><span data-i18n="p.nav.whatsapp">WhatsApp OTP</span> <span class="nav-badge" id="abadge-wa">Demo</span></button>
+          <button class="nav-btn" type="button" data-admin-tab="admins"><span data-i18n="p.nav.admins">Admin Accounts</span> <span class="nav-badge" id="abadge-admins">1</span></button>
         </nav>
       </div>
       <div class="sidebar-foot">
-        <a class="small-btn" href="./" target="_blank" rel="noopener">Open Customer Site ↗</a>
-        <button class="small-btn danger-ghost" id="admin-sign-out" type="button">Sign Out</button>
+        <a class="small-btn" href="./" target="_blank" rel="noopener" data-i18n="p.nav.openSite">Open Customer Site ↗</a>
+        <button class="small-btn danger-ghost" id="admin-sign-out" type="button" data-i18n="p.nav.signOut">Sign Out</button>
       </div>
     </aside>
 
@@ -315,10 +349,15 @@
       <header class="topbar">
         <h2 id="admin-section-title">Dashboard</h2>
         <div class="topbar-right">
-          <span class="live-pill"><span class="live-dot"></span>Live Sync (10s)</span>
-          <label class="small-btn" style="cursor:pointer;"><input type="checkbox" id="admin-sound-toggle" checked> Sound Alerts</label>
-          <input class="input-field" id="admin-search" type="search" placeholder="Search customer, stylist, service…" style="width:230px;padding:8px 12px;">
-          <button class="small-btn" id="admin-refresh-btn" type="button">↻ Refresh</button>
+          <div class="lang-switch" role="group" aria-label="Language switcher">
+            <button class="lang-btn is-active" type="button" data-lang-btn="en">EN</button>
+            <button class="lang-btn" type="button" data-lang-btn="hi">हिं</button>
+            <button class="lang-btn" type="button" data-lang-btn="mr">मरा</button>
+          </div>
+          <span class="live-pill"><span class="live-dot"></span><span data-i18n="p.top.liveSync">Live Sync (10s)</span></span>
+          <label class="small-btn" style="cursor:pointer;"><input type="checkbox" id="admin-sound-toggle" checked> <span data-i18n="p.top.sound">Sound Alerts</span></label>
+          <input class="input-field" id="admin-search" type="search" data-i18n-placeholder="p.top.searchPh" placeholder="Search customer, stylist, service…" style="width:220px;padding:8px 12px;">
+          <button class="small-btn" id="admin-refresh-btn" type="button" data-i18n="p.top.refresh">↻ Refresh</button>
         </div>
       </header>
 
@@ -331,10 +370,10 @@
         <section id="admin-tab-overview">
           <div class="quick-actions-bar">
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-              <strong style="font-size:13px;margin-right:4px;">Quick Actions:</strong>
-              <button class="button" type="button" data-jump-tab="appointments" style="padding:7px 14px;font-size:12.5px;">+ Walk-in Booking</button>
-              <button class="small-btn" type="button" data-jump-tab="staff">+ Add Staff</button>
-              <button class="small-btn" type="button" data-jump-tab="services">+ Add Service</button>
+              <strong style="font-size:13px;margin-right:4px;" data-i18n="p.qa.label">Quick Actions:</strong>
+              <button class="button" type="button" data-jump-tab="appointments" style="padding:7px 14px;font-size:12.5px;" data-i18n="p.qa.walkin">+ Walk-in Booking</button>
+              <button class="small-btn" type="button" data-jump-tab="staff" data-i18n="p.qa.addStaff">+ Add Staff</button>
+              <button class="small-btn" type="button" data-jump-tab="services" data-i18n="p.qa.addSvc">+ Add Service</button>
               <button class="small-btn" type="button" data-jump-tab="whatsapp" id="dash-wa-pill">WhatsApp: Checking…</button>
             </div>
             <div id="admin-status-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
@@ -345,29 +384,29 @@
           <div class="dash-split">
             <div>
               <div class="panel-card">
-                <h3>Last 7 Days Revenue &amp; Bookings</h3>
+                <h3 data-i18n="p.card.revChart">Last 7 Days Revenue &amp; Bookings</h3>
                 <div class="mini-chart" id="admin-revenue-chart"></div>
               </div>
               <div class="panel-card">
-                <h3>Top Performing Services</h3>
+                <h3 data-i18n="p.card.topSvc">Top Performing Services</h3>
                 <div id="admin-top-services"></div>
               </div>
             </div>
             <div class="panel-card">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-                <h3 style="margin:0;">Today's Live Queue</h3>
-                <button class="small-btn" type="button" data-jump-tab="appointments">View All ↗</button>
+                <h3 style="margin:0;" data-i18n="p.card.todayQueue">Today's Live Queue</h3>
+                <button class="small-btn" type="button" data-jump-tab="appointments" data-i18n="p.card.viewAll">View All ↗</button>
               </div>
               <div id="admin-dash-upcoming"></div>
             </div>
           </div>
 
           <div class="panel-card">
-            <h3>Day Schedule (By Stylist)</h3>
+            <h3 data-i18n="p.card.daySchedule">Day Schedule (By Stylist)</h3>
             <div class="schedule-board" id="admin-day-schedule"></div>
           </div>
           <div class="panel-card">
-            <h3>Staff Performance Today</h3>
+            <h3 data-i18n="p.card.staffPerf">Staff Performance Today</h3>
             <div id="admin-staff-stats"></div>
           </div>
         </section>
@@ -375,26 +414,26 @@
         <section id="admin-tab-appointments" hidden>
           <div class="panel-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
-              <h3 style="margin:0;">All Appointments &amp; Walk-in Desk</h3>
+              <h3 style="margin:0;" data-i18n="p.card.allAppts">All Appointments &amp; Walk-in Desk</h3>
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                 <input class="input-field" id="admin-appt-date-filter" type="date" style="width:auto;padding:6px 10px;" title="Filter by date">
                 <button class="small-btn" id="admin-appt-date-clear" type="button">All Dates</button>
                 <select class="select-field" id="admin-appt-status-filter" style="width:auto;padding:7px 10px;">
-                  <option value="all">All statuses</option>
-                  <option value="booked">Booked</option>
-                  <option value="arrived">Arrived</option>
-                  <option value="in_service">In service</option>
-                  <option value="completed">Completed</option>
-                  <option value="cancelled">Cancelled</option>
+                  <option value="all" data-i18n="queue.allStatuses">All statuses</option>
+                  <option value="booked" data-i18n="status.booked">Booked</option>
+                  <option value="arrived" data-i18n="status.arrived">Arrived</option>
+                  <option value="in_service" data-i18n="status.in_service">In service</option>
+                  <option value="completed" data-i18n="status.completedAdmin">Completed</option>
+                  <option value="cancelled" data-i18n="status.cancelled">Cancelled</option>
                 </select>
                 <button class="small-btn" id="admin-export-csv" type="button">Export CSV ↗</button>
               </div>
             </div>
             <form id="admin-walkin-form" style="padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--bg);margin-bottom:16px;">
-              <strong style="display:block;font-size:13px;margin-bottom:8px;">+ Quick Walk-in / Desk Booking</strong>
+              <strong style="display:block;font-size:13px;margin-bottom:8px;" data-i18n="p.walkin.title">+ Quick Walk-in / Desk Booking</strong>
               <div class="form-row">
-                <input class="input-field" id="walkin-name" placeholder="Customer name" required>
-                <input class="input-field" id="walkin-phone" placeholder="Phone number" required>
+                <input class="input-field" id="walkin-name" data-i18n-placeholder="p.walkin.namePh" placeholder="Customer name" required>
+                <input class="input-field" id="walkin-phone" data-i18n-placeholder="p.walkin.phonePh" placeholder="Phone number" required>
               </div>
               <div class="form-row" style="margin-top:8px;">
                 <select class="select-field" id="walkin-service" required></select>
@@ -402,9 +441,9 @@
               </div>
               <div class="form-row" style="margin-top:8px;align-items:center;">
                 <input class="input-field" id="walkin-date" type="date" required>
-                <span id="walkin-slot-preview" style="font-size:12.5px;color:var(--accent);font-weight:600;">Select service &amp; date to check slot…</span>
+                <span id="walkin-slot-preview" style="font-size:12.5px;color:var(--primary);font-weight:700;" data-i18n="p.walkin.slotPrompt">Select service &amp; date to check slot…</span>
               </div>
-              <button class="button" type="submit" style="margin-top:10px;">Add Walk-in Booking</button>
+              <button class="button" type="submit" style="margin-top:10px;" data-i18n="p.walkin.btn">Add Walk-in Booking</button>
             </form>
             <div style="overflow-x:auto;">
               <table class="admin-table">
@@ -417,7 +456,7 @@
 
         <section id="admin-tab-customers" hidden>
           <div class="panel-card">
-            <h3>Customer Directory</h3>
+            <h3 data-i18n="p.card.custDir">Customer Directory</h3>
             <div style="overflow-x:auto;">
               <table class="admin-table">
                 <thead><tr><th>Name</th><th>Phone / WhatsApp</th><th>Stylist / Staff</th><th>Service / Work</th><th>Visits</th><th>Completed</th><th>Total Spent</th><th>Last Visit</th></tr></thead>
@@ -429,7 +468,7 @@
 
         <section id="admin-tab-staff" hidden>
           <div class="panel-card">
-            <h3>Add New Staff Member</h3>
+            <h3 data-i18n="p.card.addStaff">Add New Staff Member</h3>
             <form id="admin-add-staff-form">
               <div class="form-row">
                 <div><label class="form-label" for="new-staff-name">Full name</label><input class="input-field" id="new-staff-name" required></div>
@@ -448,11 +487,11 @@
           </div>
 
           <div class="panel-card">
-            <h3>Current Staff &amp; Permissions <small style="font-weight:400;color:var(--muted);">(Click any staff member for history &amp; work report)</small></h3>
+            <h3><span data-i18n="p.card.currStaff">Current Staff &amp; Permissions</span> <small style="font-weight:400;color:var(--muted);" data-i18n="p.card.currStaffHint">(Click any staff member for history &amp; work report)</small></h3>
             <div id="admin-staff-list"></div>
           </div>
 
-          <div class="panel-card" id="admin-staff-history-panel" hidden style="border:1.5px solid var(--accent);">
+          <div class="panel-card" id="admin-staff-history-panel" hidden style="border:1.5px solid var(--primary);">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border);">
               <div style="display:flex;align-items:center;gap:12px;">
                 <img id="staff-hist-photo" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--border);" hidden>
@@ -491,7 +530,7 @@
 
         <section id="admin-tab-services" hidden>
           <div class="panel-card">
-            <h3>Add New Service</h3>
+            <h3 data-i18n="p.card.addSvc">Add New Service</h3>
             <form id="admin-add-service-form">
               <div class="form-row">
                 <div><label class="form-label" for="new-svc-name">Service name</label><input class="input-field" id="new-svc-name" required></div>
@@ -505,14 +544,14 @@
             </form>
           </div>
           <div class="panel-card">
-            <h3>All Salon Services</h3>
+            <h3 data-i18n="p.card.allSvcs">All Salon Services</h3>
             <div id="admin-service-list"></div>
           </div>
         </section>
 
         <section id="admin-tab-notifications" hidden>
           <div class="panel-card">
-            <h3>Live Booking Notifications</h3>
+            <h3 data-i18n="p.card.liveNotifs">Live Booking Notifications</h3>
             <div class="notif-list" id="admin-notifs-list"></div>
           </div>
         </section>
@@ -520,13 +559,13 @@
         <section id="admin-tab-whatsapp" hidden>
           <div class="panel-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
-              <h3 style="margin:0;">1. Free Personal WhatsApp (QR Scan)</h3>
+              <h3 style="margin:0;" data-i18n="p.card.waQrTitle">1. Free Personal WhatsApp (QR Scan)</h3>
               <span class="pill pill-accent" id="wa-qr-badge">Disconnected</span>
             </div>
-            <p class="login-sub" style="margin-bottom:12px;">Scan the QR code once with your salon's WhatsApp (Linked Devices) for automatic free notifications.</p>
+            <p class="login-sub" style="margin-bottom:12px;" data-i18n="p.card.waQrSub">Scan the QR code once with your Pune salon's WhatsApp (Linked Devices) for automatic free notifications.</p>
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-              <button class="button" id="wa-qr-connect-btn" type="button">Connect WhatsApp (Show QR)</button>
-              <button class="small-btn danger-ghost" id="wa-qr-disconnect-btn" type="button" hidden>Disconnect WhatsApp</button>
+              <button class="button" id="wa-qr-connect-btn" type="button" data-i18n="p.card.waQrBtn">Connect WhatsApp (Show QR)</button>
+              <button class="small-btn danger-ghost" id="wa-qr-disconnect-btn" type="button" hidden data-i18n="p.card.waQrDisc">Disconnect WhatsApp</button>
             </div>
             <div id="wa-qr-box" hidden style="text-align:center;padding:14px;background:#fff;border-radius:12px;border:1px solid var(--border);max-width:290px;">
               <img id="wa-qr-img" alt="WhatsApp QR Code" style="margin:0 auto 8px;width:240px;height:240px;">
@@ -534,7 +573,7 @@
             </div>
           </div>
           <div class="panel-card">
-            <h3>2. Or Meta WhatsApp Cloud API (Optional)</h3>
+            <h3 data-i18n="p.card.waMetaTitle">2. Or Meta WhatsApp Cloud API (Optional)</h3>
             <form id="admin-whatsapp-form">
               <label class="form-label" for="wa-phone-id">WhatsApp Phone Number ID</label>
               <input class="input-field" id="wa-phone-id" placeholder="e.g. 123456789012345">
@@ -547,7 +586,7 @@
 
         <section id="admin-tab-admins" hidden>
           <div class="panel-card">
-            <h3>Add New Admin (Co-Owner / Manager)</h3>
+            <h3 data-i18n="p.card.addAdmin">Add New Admin (Co-Owner / Manager)</h3>
             <form id="admin-add-admin-form">
               <div class="form-row">
                 <div><label class="form-label" for="new-admin-name">Admin Name</label><input class="input-field" id="new-admin-name" required></div>
@@ -559,7 +598,7 @@
             </form>
           </div>
           <div class="panel-card">
-            <h3>Active Admin Accounts</h3>
+            <h3 data-i18n="p.card.activeAdmins">Active Admin Accounts</h3>
             <div id="admin-admins-list"></div>
           </div>
         </section>
@@ -571,14 +610,19 @@
   <div class="staff-page" id="staff-view" hidden>
     <header class="topbar">
       <div>
-        <h2 id="staff-welcome">Staff Workspace</h2>
+        <h2 id="staff-welcome" data-i18n="p.staff.workspace">Staff Workspace</h2>
         <small id="staff-role-subtitle" style="color:var(--muted);font-size:12.5px;">Personal live queue &amp; customer notifications</small>
       </div>
       <div class="topbar-right">
-        <span class="live-pill"><span class="live-dot"></span>Live Sync (10s)</span>
-        <label class="active-pill-toggle"><input type="checkbox" id="staff-active-toggle" checked> Active on website</label>
-        <button class="small-btn" id="staff-refresh-btn" type="button">↻ Refresh</button>
-        <button class="small-btn danger-ghost" id="staff-sign-out" type="button">Sign Out</button>
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button class="lang-btn is-active" type="button" data-lang-btn="en">EN</button>
+          <button class="lang-btn" type="button" data-lang-btn="hi">हिं</button>
+          <button class="lang-btn" type="button" data-lang-btn="mr">मरा</button>
+        </div>
+        <span class="live-pill"><span class="live-dot"></span><span data-i18n="p.top.liveSync">Live Sync (10s)</span></span>
+        <label class="active-pill-toggle"><input type="checkbox" id="staff-active-toggle" checked> <span data-i18n="p.staff.activeToggle">Active on website</span></label>
+        <button class="small-btn" id="staff-refresh-btn" type="button" data-i18n="p.top.refresh">↻ Refresh</button>
+        <button class="small-btn danger-ghost" id="staff-sign-out" type="button" data-i18n="p.nav.signOut">Sign Out</button>
       </div>
     </header>
     <div class="content">
@@ -590,21 +634,21 @@
       <div class="staff-workspace">
         <div class="panel-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-            <h3 style="margin:0;">Your Appointment Queue</h3>
+            <h3 style="margin:0;" data-i18n="p.staff.queueTitle">Your Appointment Queue</h3>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <input class="input-field" id="staff-appt-search" type="search" placeholder="Search guest…" style="width:160px;padding:6px 10px;">
+              <input class="input-field" id="staff-appt-search" type="search" data-i18n-placeholder="p.staff.searchPh" placeholder="Search guest…" style="width:160px;padding:6px 10px;">
               <select class="select-field" id="staff-appt-filter" style="width:auto;padding:6px 10px;">
-                <option value="all">All</option>
-                <option value="waiting">Waiting</option>
-                <option value="in_service">In service</option>
-                <option value="completed">Completed</option>
+                <option value="all" data-i18n="p.staff.all">All</option>
+                <option value="waiting" data-i18n="p.staff.waiting">Waiting</option>
+                <option value="in_service" data-i18n="p.staff.inService">In service</option>
+                <option value="completed" data-i18n="p.staff.completed">Completed</option>
               </select>
             </div>
           </div>
           <div id="staff-appointments"></div>
         </div>
         <div class="panel-card">
-          <h3>Live Booking Notifications</h3>
+          <h3 data-i18n="p.card.liveNotifs">Live Booking Notifications</h3>
           <div class="notif-list" id="staff-notifications"></div>
         </div>
       </div>
@@ -613,6 +657,7 @@
 
   <div class="toast" id="portal-toast" role="status" aria-live="polite"></div>
 
+  <script src="i18n.js"></script>
   <script src="portal.js"></script>
 </body>
 </html>

@@ -3,43 +3,49 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fbf8f3">
-  <meta name="description" content="Maison Élise — Unisex salon booking, live stylist availability, and real-time queue tracking.">
-  <title>Maison Élise — Unisex Salon Booking &amp; Live Queue</title>
+  <meta name="theme-color" content="#133c30">
+  <meta name="description" content="Pune Unisex Salon — Live stylist booking, real-time queue tracking, and instant WhatsApp alerts across Pune.">
+  <title>Chatbot Structure</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #fbf8f3;
-      --surface: #fffdf9;
-      --surface-soft: #f3ede2;
-      --ink: #191714;
-      --muted: #766f64;
-      --accent: #8f6936;
-      --accent-hover: #755429;
-      --accent-soft: #f2e8d9;
-      --border: #e8e0d2;
-      --danger: #a63a30;
+      --bg: #f6f5f0;
+      --surface: #ffffff;
+      --surface-soft: #edeae1;
+      --ink: #121c18;
+      --muted: #5a6660;
+      --primary: #133c30;
+      --primary-hover: #0d2b22;
+      --accent: #c4954a;
+      --accent-hover: #ae8039;
+      --accent-soft: #f5ebd8;
+      --primary-soft: #e6efec;
+      --border: #e1ded4;
+      --danger: #b53a2f;
       --danger-soft: #fdf0ee;
-      --radius: 14px;
-      --radius-sm: 8px;
-      --shadow: 0 12px 32px rgba(25, 23, 20, 0.06);
-      --serif: "Playfair Display", Georgia, serif;
-      --sans: "DM Sans", system-ui, -apple-system, sans-serif;
+      --radius: 18px;
+      --radius-sm: 10px;
+      --shadow: 0 18px 44px rgba(18, 28, 24, 0.07);
+      --serif: "Cormorant Garamond", "Noto Sans Devanagari", Georgia, serif;
+      --sans: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
     }
 
     html[data-theme="dark"] {
-      --bg: #141210;
-      --surface: #1d1a16;
-      --surface-soft: #26221c;
-      --ink: #f4efe6;
-      --muted: #a89f91;
-      --accent: #b88c4f;
-      --accent-hover: #c99d5e;
-      --accent-soft: rgba(184, 140, 79, 0.16);
-      --border: #2f2a23;
-      --shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+      --bg: #0c1210;
+      --surface: #141d19;
+      --surface-soft: #1d2823;
+      --ink: #f1efe9;
+      --muted: #98a8a0;
+      --primary: #216350;
+      --primary-hover: #297a63;
+      --accent: #d8ab60;
+      --accent-hover: #e5bb74;
+      --accent-soft: rgba(216, 171, 96, 0.16);
+      --primary-soft: rgba(33, 99, 80, 0.24);
+      --border: #25332d;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
 
     * { box-sizing: border-box; }
@@ -48,7 +54,9 @@
     body {
       margin: 0;
       background: var(--bg);
-      background-image: radial-gradient(circle at 28% 22%, rgba(143, 105, 54, 0.08), transparent 52%);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(19, 60, 48, 0.08), transparent 40%),
+        radial-gradient(circle at 90% 18%, rgba(196, 149, 74, 0.12), transparent 42%);
       color: var(--ink);
       font-family: var(--sans);
       line-height: 1.55;
@@ -58,71 +66,108 @@
     a { color: inherit; text-decoration: none; }
     img { display: block; max-width: 100%; }
 
-    /* Floating Pill Header (SiteNIX Luxury Style) */
+    /* Sleek Full-Width Glass Header */
     .header-wrap {
       position: sticky;
-      top: 14px;
-      z-index: 30;
-      padding: 0 20px;
-      pointer-events: none;
+      top: 0;
+      z-index: 35;
+      background: rgba(246, 245, 240, 0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
     }
-    .header {
-      pointer-events: auto;
-      max-width: 1180px;
-      margin: 0 auto;
-      background: rgba(255, 253, 249, 0.92);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      box-shadow: 0 8px 28px rgba(25, 23, 20, 0.07);
-    }
-    html[data-theme="dark"] .header {
-      background: rgba(29, 26, 22, 0.9);
+    html[data-theme="dark"] .header-wrap {
+      background: rgba(12, 18, 16, 0.88);
     }
     .header-inner {
-      padding: 10px 14px 10px 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 18px;
+      gap: 16px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
     .brand-mark {
-      width: 30px; height: 30px; border-radius: 8px;
-      background: var(--accent); color: #fff;
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), #1d5746);
+      color: #fff;
       display: inline-flex; align-items: center; justify-content: center;
-      font-family: var(--serif); font-size: 16px; font-weight: 600;
+      font-family: var(--serif); font-size: 20px; font-weight: 700;
+      box-shadow: 0 6px 16px rgba(19, 60, 48, 0.25);
+      flex-shrink: 0;
     }
+    .brand-text { display: flex; flex-direction: column; min-width: 0; }
     .brand-name {
       font-family: var(--serif);
-      font-size: 18px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.05;
+      white-space: nowrap;
     }
-    .brand-caption { display: none; }
+    .brand-caption {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
     .nav {
       display: flex;
       align-items: center;
-      gap: 24px;
-      font-size: 11.5px;
+      gap: 22px;
+      font-size: 13px;
       font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
       color: var(--muted);
     }
-    .nav a { padding: 4px 0; border-bottom: 1.5px solid transparent; transition: color 0.15s, border-color 0.15s; }
+    .nav a {
+      padding: 5px 2px;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
     .nav a:hover { color: var(--ink); border-bottom-color: var(--accent); }
-    .header-actions { display: flex; align-items: center; gap: 8px; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    /* Language Switcher */
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .lang-btn:hover { color: var(--ink); }
+    .lang-btn.is-active {
+      background: var(--primary);
+      color: #fff;
+    }
+
     .theme-btn {
-      width: 38px; height: 38px; border-radius: 50%;
-      border: 1px solid var(--border); background: var(--surface-soft);
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--surface);
       display: inline-flex; align-items: center; justify-content: center;
       cursor: pointer; font-size: 15px;
     }
     .menu-toggle {
-      display: none; background: none; border: 1px solid var(--border);
-      border-radius: 50%; width: 38px; height: 38px;
+      display: none; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; width: 36px; height: 36px;
       align-items: center; justify-content: center; cursor: pointer;
     }
     .menu-toggle svg { width: 18px; height: 18px; }
@@ -130,168 +175,204 @@
     /* Buttons */
     .button {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 11px 22px; border-radius: 999px; border: none;
-      background: var(--accent); color: #fff;
-      font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 11px 20px; border-radius: 999px; border: none;
+      background: var(--primary); color: #fff;
+      font-size: 13px; font-weight: 700;
       cursor: pointer; transition: background 0.16s, transform 0.16s, box-shadow 0.16s;
+      white-space: nowrap;
     }
     .button:hover:not(:disabled) {
-      background: var(--accent-hover);
+      background: var(--primary-hover);
       transform: translateY(-1px);
-      box-shadow: 0 8px 20px rgba(143, 105, 54, 0.24);
+      box-shadow: 0 10px 24px rgba(19, 60, 48, 0.24);
     }
     .button:disabled { opacity: 0.55; cursor: not-allowed; }
-    .button-square { border-radius: 4px; padding: 14px 26px; }
+    .button-square { border-radius: 12px; padding: 14px 26px; font-size: 14px; }
+    .button-gold { background: var(--accent); color: #121c18; }
+    .button-gold:hover:not(:disabled) { background: var(--accent-hover); box-shadow: 0 10px 24px rgba(196, 149, 74, 0.28); }
+
     .button-outline {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 10px 18px; border-radius: 999px; border: 1px solid var(--border);
+      padding: 12px 20px; border-radius: 12px; border: 1px solid var(--border);
       background: var(--surface); color: var(--ink);
-      font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
-      cursor: pointer;
+      font-size: 13.5px; font-weight: 600;
+      cursor: pointer; transition: border-color 0.15s, background 0.15s;
     }
-    .button-outline:hover { border-color: var(--accent); background: var(--surface-soft); }
+    .button-outline:hover { border-color: var(--primary); background: var(--surface-soft); }
     .text-cta {
       display: inline-flex; align-items: center; gap: 6px;
-      font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
-      color: var(--ink); padding: 10px 4px;
+      font-size: 14px; font-weight: 700;
+      color: var(--primary); padding: 10px 4px;
     }
-    .text-cta:hover { color: var(--accent); }
+    html[data-theme="dark"] .text-cta { color: var(--accent); }
+    .text-cta:hover { text-decoration: underline; }
     .staff-small-button {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
       background: var(--surface); font-size: 12.5px; font-weight: 600; cursor: pointer;
     }
-    .staff-small-button:hover { background: var(--surface-soft); border-color: var(--accent); }
+    .staff-small-button:hover { background: var(--surface-soft); border-color: var(--primary); }
     .danger-ghost { color: var(--danger); border-color: #ebc8c4; }
     .danger-ghost:hover { background: var(--danger-soft); border-color: var(--danger); }
 
-    /* Container & Sections */
-    .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
-    .section { padding: 56px 0; }
+    /* Containers & Sections */
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 22px; }
+    .section { padding: 62px 0; }
     .eyebrow {
-      display: inline-block;
-      font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
-      color: var(--accent); margin-bottom: 10px;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary);
+      font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+      margin-bottom: 12px;
     }
+    html[data-theme="dark"] .eyebrow { color: var(--accent); }
     .section-head {
       display: flex; align-items: flex-end; justify-content: space-between;
-      gap: 20px; flex-wrap: wrap; margin-bottom: 24px;
+      gap: 20px; flex-wrap: wrap; margin-bottom: 26px;
     }
     .section-head h2 {
-      font-family: var(--serif); font-size: clamp(30px, 3.6vw, 44px);
-      font-weight: 400; margin: 0; letter-spacing: -0.02em; line-height: 1.1;
+      font-family: var(--serif); font-size: clamp(30px, 3.8vw, 44px);
+      font-weight: 700; margin: 0; letter-spacing: -0.01em; line-height: 1.08;
     }
-    .section-head p { max-width: 460px; margin: 0; color: var(--muted); font-size: 15px; }
+    .section-head p { max-width: 480px; margin: 0; color: var(--muted); font-size: 15px; }
 
-    /* Editorial Hero */
-    .hero { padding: 48px 0 36px; }
+    /* Hero */
+    .hero { padding: 42px 0 36px; }
     .hero-grid {
-      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 46px; align-items: center;
-    }
-    .hero-meta {
-      display: flex; gap: 28px; font-size: 11px; font-weight: 600;
-      letter-spacing: 0.13em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px;
+      display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 42px; align-items: center;
     }
     .hero h1 {
       font-family: var(--serif);
-      font-size: clamp(40px, 5vw, 64px);
-      font-weight: 400; line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 18px;
+      font-size: clamp(38px, 4.8vw, 60px);
+      font-weight: 700; line-height: 1.04; letter-spacing: -0.015em; margin: 0 0 16px;
     }
-    .hero-lead { font-size: 16px; color: var(--muted); max-width: 490px; margin: 0 0 28px; }
-    .hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; margin-bottom: 28px; }
+    .hero-lead { font-size: 16px; color: var(--muted); max-width: 520px; margin: 0 0 24px; }
+    .hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-bottom: 26px; }
+    .hero-stats {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+      margin-bottom: 18px;
+    }
+    .hero-stat-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 14px;
+    }
+    .hero-stat-box strong {
+      display: block; font-size: 17px; font-weight: 700; color: var(--primary);
+    }
+    html[data-theme="dark"] .hero-stat-box strong { color: var(--accent); }
+    .hero-stat-box span { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .pune-ribbon {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 14px; border-radius: 12px;
+      background: var(--accent-soft); color: var(--ink);
+      font-size: 12.5px; font-weight: 600;
+      border: 1px solid rgba(196, 149, 74, 0.35);
+    }
+
     .hero-media {
-      position: relative; border-radius: 14px; overflow: hidden;
+      position: relative; border-radius: 22px; overflow: hidden;
       border: 1px solid var(--border); box-shadow: var(--shadow);
-      background: var(--surface-soft); aspect-ratio: 4 / 4.2;
+      background: var(--surface-soft); aspect-ratio: 4 / 4.3;
     }
     .hero-media img { width: 100%; height: 100%; object-fit: cover; }
     .hero-float-card {
       position: absolute; left: 16px; right: 16px; bottom: 16px;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 10px; padding: 14px 16px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px 16px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
     }
-    .hero-float-card strong { display: block; font-size: 14px; }
+    html[data-theme="dark"] .hero-float-card { background: rgba(20, 29, 25, 0.94); }
+    .hero-float-card strong { display: block; font-size: 14.5px; }
     .hero-float-card small { color: var(--muted); font-size: 12px; }
 
-    /* Minimalist Hairline Filter & Search Bar (SiteNIX Style) */
+    /* Filter & Search */
+    .catalog-toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap; margin-bottom: 24px;
+      padding: 14px 16px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 16px;
+    }
     .filter-strip {
-      display: flex; align-items: center; gap: 22px; overflow-x: auto;
-      padding: 16px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
-      margin-bottom: 22px; scrollbar-width: none;
+      display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none;
     }
     .filter-strip::-webkit-scrollbar { display: none; }
     .cat-tab {
-      background: none; border: none; padding: 4px 0;
-      border-bottom: 1.5px solid transparent;
-      font-size: 14px; font-weight: 500; color: var(--muted);
-      white-space: nowrap; cursor: pointer;
+      background: var(--bg); border: 1px solid var(--border);
+      padding: 7px 14px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; color: var(--muted);
+      white-space: nowrap; cursor: pointer; transition: all 0.15s;
     }
-    .cat-tab:hover { color: var(--ink); }
-    .cat-tab.is-active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+    .cat-tab:hover { color: var(--ink); border-color: var(--primary); }
+    .cat-tab.is-active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    .search-row {
-      display: flex; align-items: flex-end; justify-content: space-between;
-      gap: 20px; flex-wrap: wrap; margin-bottom: 28px;
-    }
-    .search-underlined { flex: 1; max-width: 380px; }
-    .search-underlined label {
-      display: block; font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em;
-      text-transform: uppercase; color: var(--accent); margin-bottom: 6px;
-    }
+    .search-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; flex: 1; justify-content: flex-end; }
+    .search-underlined { flex: 1; min-width: 210px; max-width: 340px; }
+    .search-underlined label { display: none; }
     .search-underlined input {
-      width: 100%; border: none; border-bottom: 1px solid var(--border);
-      background: transparent; padding: 8px 0; font-size: 15px; outline: none;
+      width: 100%; border: 1px solid var(--border); border-radius: 999px;
+      background: var(--bg); padding: 9px 15px; font-size: 13.5px; outline: none;
     }
-    .search-underlined input:focus { border-bottom-color: var(--accent); }
+    .search-underlined input:focus { border-color: var(--primary); }
     .count-label {
-      font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
-      text-transform: uppercase; color: var(--muted);
+      font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap;
     }
 
-    /* 3-Step Guide */
-    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    .step-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 24px;
-    }
-    .step-num {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 28px; height: 28px; border-radius: 50%;
-      background: var(--accent-soft); color: var(--accent);
-      font-size: 12px; font-weight: 700; margin-bottom: 12px;
-    }
-    .step-card h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
-    .step-card p { margin: 0; font-size: 13.5px; color: var(--muted); }
-
-    /* Services */
-    .service-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+    /* Service Cards */
+    .service-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 20px; }
     .service-card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: var(--radius); padding: 24px;
       display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
       box-shadow: var(--shadow); transition: transform 0.18s ease, border-color 0.18s ease;
     }
-    .service-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .service-card:hover { transform: translateY(-4px); border-color: var(--accent); }
     .service-tag {
-      display: inline-block; padding: 3px 10px; border-radius: 999px;
-      background: var(--accent-soft); color: var(--accent);
-      font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 10px;
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--ink);
+      font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 10px;
     }
-    .service-card h3 { font-family: var(--serif); font-size: 22px; font-weight: 500; margin: 0 0 8px; }
+    html[data-theme="dark"] .service-tag { color: var(--accent); }
+    .service-card h3 { font-family: var(--serif); font-size: 24px; font-weight: 700; margin: 0 0 8px; line-height: 1.15; }
     .service-card p { margin: 0; font-size: 13.5px; color: var(--muted); }
     .service-meta {
       display: flex; align-items: center; justify-content: space-between;
       padding-top: 14px; border-top: 1px solid var(--border); font-size: 13.5px;
     }
     .service-meta span { color: var(--muted); }
-    .service-meta strong { font-size: 16px; color: var(--ink); }
+    .service-meta strong { font-size: 18px; color: var(--primary); }
+    html[data-theme="dark"] .service-meta strong { color: var(--accent); }
+
+    /* High-Contrast Pune Experience Band (Steps) */
+    .steps-band {
+      background: linear-gradient(135deg, #103228, #17493a);
+      color: #f4f2ec;
+      padding: 62px 0;
+    }
+    .steps-band .eyebrow { background: rgba(216, 171, 96, 0.2); color: #ebd096; }
+    .steps-band .section-head p { color: #c7d5ce; }
+    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .step-card {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius); padding: 26px;
+      backdrop-filter: blur(8px);
+    }
+    .step-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px; border-radius: 10px;
+      background: var(--accent); color: #121c18;
+      font-size: 14px; font-weight: 800; margin-bottom: 14px;
+    }
+    .step-card h3 { margin: 0 0 8px; font-size: 17px; font-weight: 700; color: #fff; }
+    .step-card p { margin: 0; font-size: 13.5px; color: #d3dfd9; }
 
     /* Live Queue */
     .queue-panel {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 24px; box-shadow: var(--shadow);
+      border-radius: 20px; padding: 24px; box-shadow: var(--shadow);
     }
     .queue-toolbar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
@@ -299,21 +380,22 @@
     }
     .queue-toolbar label { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; }
     .queue-toolbar input[type="date"] {
-      padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg);
+      padding: 8px 11px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg);
     }
     .queue-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .queue-search-input, .queue-filter-select {
-      padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); font-size: 13px;
+      padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); font-size: 13px;
     }
-    .queue-search-input { min-width: 210px; }
+    .queue-search-input { min-width: 215px; }
     .queue-summary {
       display: inline-flex; align-items: center; gap: 8px;
-      padding: 6px 12px; border-radius: 999px;
-      background: var(--accent-soft); color: var(--accent); font-size: 12.5px; font-weight: 600;
+      padding: 7px 14px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary); font-size: 12.5px; font-weight: 700;
     }
-    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #22a053; }
+    html[data-theme="dark"] .queue-summary { color: var(--accent); }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #22a053; box-shadow: 0 0 0 4px rgba(34, 160, 83, 0.2); }
     .queue-table-head, .queue-row {
-      display: grid; grid-template-columns: 90px 120px 1fr 130px; gap: 12px; align-items: center; padding: 12px 14px;
+      display: grid; grid-template-columns: 90px 120px 1fr 140px; gap: 12px; align-items: center; padding: 13px 14px;
     }
     .queue-table-head {
       font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
@@ -322,142 +404,157 @@
     .queue-row { border-bottom: 1px solid var(--border); font-size: 14px; }
     .queue-row:last-child { border-bottom: none; }
     .queue-status {
-      display: inline-flex; justify-content: center; padding: 4px 10px;
-      border-radius: 999px; background: var(--surface-soft); font-size: 12px; font-weight: 600;
+      display: inline-flex; justify-content: center; padding: 5px 11px;
+      border-radius: 999px; background: var(--surface-soft); font-size: 12px; font-weight: 700;
     }
+    .queue-status.st-booked { background: var(--accent-soft); color: #6e4e1c; }
+    .queue-status.st-arrived { background: #e3f0fb; color: #19568a; }
+    .queue-status.st-in_service { background: #dff4e7; color: #176b3a; }
+    .queue-status.st-completed { background: var(--primary-soft); color: var(--primary); }
+    .queue-status.st-cancelled { background: var(--danger-soft); color: var(--danger); }
+    html[data-theme="dark"] .queue-status.st-booked { color: var(--accent); }
+    html[data-theme="dark"] .queue-status.st-completed { color: #8ad3b9; }
     .queue-empty { padding: 28px 16px; text-align: center; color: var(--muted); font-size: 14px; }
     .queue-footnote { margin: 14px 0 0; font-size: 12px; color: var(--muted); }
 
     /* Visit & Footer */
     .visit-card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 32px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; box-shadow: var(--shadow);
+      border-radius: 22px; padding: 34px; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 28px; box-shadow: var(--shadow);
     }
-    .visit-card h3 { font-family: var(--serif); font-size: 26px; margin: 0 0 8px; font-weight: 500; }
+    .visit-card h3 { font-family: var(--serif); font-size: 30px; margin: 0 0 8px; font-weight: 700; }
     .visit-card p { margin: 0 0 10px; color: var(--muted); font-size: 14.5px; }
-    .footer { border-top: 1px solid var(--border); padding: 28px 24px; color: var(--muted); font-size: 13px; }
+    .footer { border-top: 1px solid var(--border); padding: 28px 22px; color: var(--muted); font-size: 13px; }
     .footer-inner {
-      max-width: 1140px; margin: 0 auto; display: flex; flex-wrap: wrap;
+      max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap;
       align-items: center; justify-content: space-between; gap: 16px;
     }
     .footer-links { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
-    .text-link { background: none; border: none; padding: 0; font: inherit; color: var(--ink); font-weight: 600; cursor: pointer; }
+    .text-link { background: none; border: none; padding: 0; font: inherit; color: var(--primary); font-weight: 700; cursor: pointer; }
+    html[data-theme="dark"] .text-link { color: var(--accent); }
 
     /* Booking Modal */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 60; display: none;
       align-items: center; justify-content: center; padding: 18px;
-      background: rgba(20, 18, 15, 0.55); backdrop-filter: blur(4px);
+      background: rgba(12, 18, 16, 0.62); backdrop-filter: blur(5px);
     }
     .modal-backdrop.is-open { display: flex; }
     .booking-modal {
-      position: relative; width: 100%; max-width: 580px; max-height: 92vh; overflow-y: auto;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 28px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25); animation: modalPop 0.2s ease-out;
+      position: relative; width: 100%; max-width: 590px; max-height: 92vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 28px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.3); animation: modalPop 0.2s ease-out;
     }
     @keyframes modalPop { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
     .modal-close {
       position: absolute; top: 14px; right: 14px; z-index: 5;
-      width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border);
+      width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border);
       background: var(--bg); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
     }
     .modal-close svg { width: 16px; height: 16px; }
-    .booking-modal h2 { font-family: var(--serif); font-size: 28px; font-weight: 500; margin: 0 0 6px; }
+    .booking-modal h2 { font-family: var(--serif); font-size: 30px; font-weight: 700; margin: 0 0 6px; }
     .modal-subtitle { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
-    .form-label { display: block; font-size: 12px; font-weight: 600; margin: 12px 0 6px; }
+    .form-label { display: block; font-size: 12.5px; font-weight: 700; margin: 12px 0 6px; }
     .input-field, .select-field {
       width: 100%; padding: 10px 12px; border-radius: var(--radius-sm);
       border: 1px solid var(--border); background: var(--bg); font-size: 14px;
     }
-    .input-field:focus, .select-field:focus { outline: 2px solid rgba(143, 105, 54, 0.25); border-color: var(--accent); }
+    .input-field:focus, .select-field:focus { outline: 2px solid rgba(19, 60, 48, 0.2); border-color: var(--primary); }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .booking-status { font-size: 13px; color: var(--muted); margin: 6px 0 10px; min-height: 18px; }
-    .booking-status.is-error, .site-error { color: var(--danger); font-weight: 500; }
+    .booking-status.is-error, .site-error { color: var(--danger); font-weight: 600; }
     .booking-note { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
-    .booking-submit { width: 100%; margin-top: 14px; padding: 13px 20px; }
+    .booking-submit { width: 100%; margin-top: 14px; padding: 13px 20px; border-radius: 12px; font-size: 14px; }
 
     .service-meta-preview { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
     .service-meta-pill {
       padding: 4px 10px; border-radius: 999px; background: var(--accent-soft);
-      color: var(--accent); font-size: 12px; font-weight: 600;
+      color: var(--ink); font-size: 12px; font-weight: 700;
     }
+    html[data-theme="dark"] .service-meta-pill { color: var(--accent); }
     .staff-cards-grid {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 6px 0 10px;
     }
     .staff-pick-card {
       display: flex; flex-direction: column; align-items: center; text-align: center;
-      padding: 12px 8px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg);
+      padding: 12px 8px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--bg);
       cursor: pointer; transition: border-color 0.15s, background 0.15s;
     }
-    .staff-pick-card:hover { border-color: var(--accent); }
-    .staff-pick-card.is-selected { border-color: var(--accent); background: var(--accent-soft); }
+    .staff-pick-card:hover { border-color: var(--primary); }
+    .staff-pick-card.is-selected { border-color: var(--primary); background: var(--primary-soft); }
     .staff-pick-avatar { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; margin-bottom: 6px; background: var(--border); }
-    .staff-pick-name { font-size: 13px; font-weight: 600; }
+    .staff-pick-name { font-size: 13px; font-weight: 700; }
     .staff-pick-role { font-size: 11px; color: var(--muted); margin-bottom: 5px; }
-    .staff-pick-queue { padding: 2px 8px; border-radius: 999px; background: var(--surface); color: var(--accent); font-size: 11px; font-weight: 600; }
+    .staff-pick-queue { padding: 2px 8px; border-radius: 999px; background: var(--surface); color: var(--primary); font-size: 11px; font-weight: 700; }
+    html[data-theme="dark"] .staff-pick-queue { color: var(--accent); }
     .quick-date-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
     .quick-date-pill {
-      padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--surface); font-size: 12px; font-weight: 500; cursor: pointer;
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .quick-date-pill.is-active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .quick-date-pill.is-active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .slot-preview {
       margin: 12px 0; padding: 12px 14px; border-radius: var(--radius-sm);
       background: var(--surface-soft); border: 1px solid var(--border); font-size: 13px;
     }
-    .slot-preview.is-available { border-color: #88a482; background: #edf3ea; color: #1d2b1a; }
+    .slot-preview.is-available { border-color: #6ea983; background: #e8f5ed; color: #163724; }
     .slot-preview.is-unavailable { border-color: #df9f98; background: var(--danger-soft); color: var(--danger); }
 
     .success-state { display: none; text-align: center; padding: 12px 0; }
     .success-state.is-visible { display: block; }
     .success-mark {
-      display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px;
-      border-radius: 50%; background: var(--accent-soft); color: var(--accent); margin-bottom: 10px;
+      display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 54px;
+      border-radius: 50%; background: var(--primary-soft); color: var(--primary); margin-bottom: 10px;
     }
-    .success-mark svg { width: 26px; height: 26px; }
-    .ticket-number { font-family: var(--serif); font-size: 40px; font-weight: 600; margin: 10px 0; }
-    .ticket-number small { display: block; font-family: var(--sans); font-size: 12px; color: var(--muted); font-weight: 500; }
+    .success-mark svg { width: 28px; height: 28px; }
+    .ticket-number { font-family: var(--serif); font-size: 44px; font-weight: 700; margin: 10px 0; color: var(--primary); }
+    html[data-theme="dark"] .ticket-number { color: var(--accent); }
+    .ticket-number small { display: block; font-family: var(--sans); font-size: 12px; color: var(--muted); font-weight: 600; }
     .success-summary { padding: 12px 14px; border-radius: var(--radius-sm); background: var(--surface-soft); font-size: 13.5px; margin-bottom: 14px; }
     .success-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 
     .site-toast {
       position: fixed; bottom: 20px; right: 20px; z-index: 80; padding: 12px 18px;
-      border-radius: 12px; background: var(--ink); color: #fff; font-size: 13.5px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2); opacity: 0; pointer-events: none; transition: opacity 0.2s;
+      border-radius: 12px; background: var(--primary); color: #fff; font-size: 13.5px; font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25); opacity: 0; pointer-events: none; transition: opacity 0.2s;
     }
     .site-toast.is-visible { opacity: 1; pointer-events: auto; }
     .site-toast.site-error { background: var(--danger); }
     .mobile-bottom-bar { display: none; }
 
-    @media (max-width: 920px) {
+    @media (max-width: 960px) {
       .hero-grid, .steps-grid, .visit-card, .form-row { grid-template-columns: 1fr; }
       .nav {
-        display: none; position: absolute; top: calc(100% + 8px); left: 0; right: 0;
+        display: none; position: absolute; top: 100%; left: 14px; right: 14px;
         background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-        padding: 16px 22px; flex-direction: column; align-items: flex-start; gap: 14px;
+        padding: 16px 20px; flex-direction: column; align-items: flex-start; gap: 12px;
         box-shadow: var(--shadow);
       }
       .nav.is-open { display: flex; }
       .menu-toggle { display: inline-flex; }
-      .queue-table-head, .queue-row { grid-template-columns: 60px 85px 1fr 90px; padding: 10px 8px; font-size: 12.5px; }
+      .queue-table-head, .queue-row { grid-template-columns: 62px 86px 1fr 98px; padding: 10px 8px; font-size: 12.5px; }
     }
 
     @media (max-width: 640px) {
       body { padding-bottom: 78px; }
-      .header-wrap { top: 8px; padding: 0 10px; }
-      .header-inner { padding: 8px 10px 8px 16px; }
-      .brand-name { font-size: 15px; }
+      .header-inner { padding: 10px 14px; gap: 8px; }
+      .brand-caption { display: none; }
+      .brand-name { font-size: 17px; }
+      .header-actions .button[data-open-booking] { display: none; }
+      .lang-btn { padding: 4px 7px; font-size: 11px; }
       .container { padding: 0 16px; }
-      .section { padding: 40px 0; }
-      .hero { padding: 26px 0 24px; }
+      .section, .steps-band { padding: 44px 0; }
+      .hero { padding: 24px 0 24px; }
+      .hero-stats { gap: 8px; }
+      .hero-stat-box { padding: 10px; }
       .input-field, .select-field, .queue-search-input, .queue-filter-select { font-size: 16px; min-height: 44px; }
       .button, .button-outline, .staff-small-button { min-height: 44px; }
       .staff-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .modal-backdrop { padding: 0; align-items: flex-end; }
       .booking-modal { max-width: 100%; border-radius: 22px 22px 0 0; padding: 22px 18px 28px; max-height: 92vh; }
       .queue-panel { padding: 16px; }
-      .queue-controls { width: 100%; }
-      .queue-search-input { flex: 1; min-width: 0; }
+      .queue-controls, .search-row { width: 100%; }
+      .queue-search-input, .search-underlined { flex: 1; min-width: 0; max-width: none; }
       .mobile-bottom-bar {
         position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
         display: flex; gap: 10px;
@@ -473,22 +570,29 @@
   <div class="header-wrap">
     <header class="header">
       <div class="header-inner">
-        <a class="brand" href="#home" aria-label="Unisex Salon home">
-          <span class="brand-mark">U</span>
-          <span class="brand-name">Unisex Salon</span>
-          <span class="brand-caption">Hair, Skin &amp; Grooming</span>
+        <a class="brand" href="#home" data-i18n-aria="aria.home" aria-label="Pune Studio Home">
+          <span class="brand-mark">P</span>
+          <span class="brand-text">
+            <span class="brand-name" data-i18n="brand.name">Pune Studio</span>
+            <span class="brand-caption" data-i18n="brand.sub">Unisex Salon • Koregaon Park</span>
+          </span>
         </a>
         <nav class="nav" id="site-nav" aria-label="Main navigation">
-          <a href="#home">Home</a>
-          <a href="#services">Services</a>
-          <a href="#how-it-works">How it works</a>
-          <a href="#live-queue">Live Queue</a>
-          <a href="#visit">Contact</a>
+          <a href="#home" data-i18n="nav.home">Home</a>
+          <a href="#services" data-i18n="nav.services">Services</a>
+          <a href="#how-it-works" data-i18n="nav.how">How It Works</a>
+          <a href="#live-queue" data-i18n="nav.queue">Live Queue</a>
+          <a href="#visit" data-i18n="nav.contact">Visit Pune</a>
         </nav>
         <div class="header-actions">
-          <button class="button" type="button" data-open-booking>Book Visit</button>
-          <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode">🌙</button>
-          <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav">
+          <div class="lang-switch" role="group" aria-label="Language switcher">
+            <button class="lang-btn is-active" type="button" data-lang-btn="en">EN</button>
+            <button class="lang-btn" type="button" data-lang-btn="hi">हिं</button>
+            <button class="lang-btn" type="button" data-lang-btn="mr">मरा</button>
+          </div>
+          <button class="button" type="button" data-open-booking data-i18n="nav.book">Book Visit</button>
+          <button class="theme-btn" id="theme-toggle" type="button" data-i18n-aria="aria.theme" aria-label="Toggle dark mode">🌙</button>
+          <button class="menu-toggle" type="button" data-i18n-aria="aria.menu" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
           </button>
         </div>
@@ -500,23 +604,37 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <span class="eyebrow">Home / Unisex Salon &amp; Atelier</span>
-          <div class="hero-meta"><span>Live Booking</span><span>Real-Time Queue</span></div>
-          <h1>Start With a Look You Already Love.</h1>
-          <p class="hero-lead">See active stylists in real time, check exact waiting minutes before leaving home, and receive an instant queue ticket for your visit.</p>
+          <span class="eyebrow" data-i18n="hero.badge">Pune's Smart Unisex Salon • Koregaon Park &amp; Baner</span>
+          <h1 data-i18n="hero.title">Zero Waiting. Just Your Best Look in Pune.</h1>
+          <p class="hero-lead" data-i18n="hero.lead">Check live Pune stylist availability, see exact waiting minutes from home, and get an instant WhatsApp queue ticket before you step out.</p>
           <div class="hero-cta">
-            <button class="button button-square" type="button" data-open-booking>Book Your Visit</button>
-            <a class="text-cta" href="#live-queue">Check Live Queue →</a>
+            <button class="button button-square" type="button" data-open-booking data-i18n="hero.cta">Book Your Visit</button>
+            <a class="text-cta" href="#live-queue" data-i18n="hero.queueCta">View Live Queue →</a>
           </div>
+          <div class="hero-stats">
+            <div class="hero-stat-box">
+              <strong data-i18n="hero.stat1Num">0 min</strong>
+              <span data-i18n="hero.stat1Lbl">Lobby Wait</span>
+            </div>
+            <div class="hero-stat-box">
+              <strong data-i18n="hero.stat2Num">Live</strong>
+              <span data-i18n="hero.stat2Lbl">Stylist Slots</span>
+            </div>
+            <div class="hero-stat-box">
+              <strong data-i18n="hero.stat3Num">WhatsApp</strong>
+              <span data-i18n="hero.stat3Lbl">Turn Alerts</span>
+            </div>
+          </div>
+          <div class="pune-ribbon" data-i18n="hero.areas">Serving Pune: Koregaon Park · Baner · Kothrud · Viman Nagar · FC Road</div>
         </div>
         <div class="hero-media">
-          <img src="https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=900&q=80" alt="Maison Élise salon interior">
+          <img src="https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=900&q=80" data-i18n-alt="hero.imgAlt" alt="Pune Unisex Salon interior">
           <div class="hero-float-card">
             <div>
-              <strong>Skip the waiting room</strong>
-              <small>Track live stylist slots before arriving</small>
+              <strong data-i18n="hero.floatTitle">Skip the waiting room</strong>
+              <small data-i18n="hero.floatSub">Track live stylist slots across Pune before arriving</small>
             </div>
-            <button class="button" type="button" data-open-booking>Book Now</button>
+            <button class="button" type="button" data-open-booking data-i18n="hero.floatBtn">Book Now</button>
           </div>
         </div>
       </div>
@@ -526,45 +644,53 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <span class="eyebrow">Service Catalogue</span>
-            <h2>Curated Salon Rituals</h2>
+            <span class="eyebrow" data-i18n="svc.eyebrow">Pune Rate Card &amp; Menu</span>
+            <h2 data-i18n="svc.title">Curated Salon Services</h2>
           </div>
-          <p>Transparent pricing and live stylist durations updated directly from our salon studio.</p>
+          <p data-i18n="svc.sub">Transparent ₹ pricing and live stylist durations updated directly from our Pune studio.</p>
         </div>
 
-        <div class="filter-strip" id="service-cat-tabs" role="tablist" aria-label="Service categories">
-          <button class="cat-tab is-active" type="button" data-cat="all">All</button>
-        </div>
-
-        <div class="search-row">
-          <div class="search-underlined">
-            <label for="service-search">Search Services</label>
-            <input id="service-search" type="search" placeholder="Service name, style, or category">
+        <div class="catalog-toolbar">
+          <div class="filter-strip" id="service-cat-tabs" role="tablist" aria-label="Service categories">
+            <button class="cat-tab is-active" type="button" data-cat="all" data-i18n="svc.all">All</button>
           </div>
-          <span class="count-label" id="service-count-label">Showing all services</span>
+          <div class="search-row">
+            <div class="search-underlined">
+              <label for="service-search" data-i18n="svc.searchLbl">Search Services</label>
+              <input id="service-search" type="search" data-i18n-placeholder="svc.searchPh" placeholder="Search haircut, facial, spa, colour…">
+            </div>
+            <span class="count-label" id="service-count-label" data-i18n="svc.showingAll">Showing all services</span>
+          </div>
         </div>
 
         <div class="service-grid"></div>
       </div>
     </section>
 
-    <section class="section" id="how-it-works" style="padding-top: 16px;">
+    <section class="steps-band" id="how-it-works">
       <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow" data-i18n="steps.eyebrow">Simple 3-Step Flow</span>
+            <h2 data-i18n="steps.title">How Pune Live Booking Works</h2>
+          </div>
+          <p data-i18n="steps.sub">Built for busy Pune schedules — book in 20 seconds without any login or app download.</p>
+        </div>
         <div class="steps-grid">
           <div class="step-card">
             <span class="step-num">1</span>
-            <h3>Choose Service &amp; Active Stylist</h3>
-            <p>View active stylists with their photo, current queue count, and estimated wait time before picking.</p>
+            <h3 data-i18n="step1.title">Choose Service &amp; Active Stylist</h3>
+            <p data-i18n="step1.desc">See active stylists with their photo, live queue count, and waiting time before selecting.</p>
           </div>
           <div class="step-card">
             <span class="step-num">2</span>
-            <h3>Get Your Exact Arrival Time</h3>
-            <p>We calculate your arrival &amp; finish time automatically from service duration and your stylist's live schedule.</p>
+            <h3 data-i18n="step2.title">Get Your Exact Arrival Time</h3>
+            <p data-i18n="step2.desc">We calculate your exact arrival &amp; finish time from service duration and live chair availability.</p>
           </div>
           <div class="step-card">
             <span class="step-num">3</span>
-            <h3>Track Live &amp; Get Notified</h3>
-            <p>Watch the live queue board anytime and receive a WhatsApp turn alert when your stylist is ready.</p>
+            <h3 data-i18n="step3.title">Track Live &amp; Get WhatsApp Alert</h3>
+            <p data-i18n="step3.desc">Watch the live Pune queue board anytime and get an automatic WhatsApp alert on your turn.</p>
           </div>
         </div>
       </div>
@@ -574,50 +700,56 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <span class="eyebrow">Real-Time Status</span>
-            <h2>Live Appointment Queue</h2>
+            <span class="eyebrow" data-i18n="queue.eyebrow">Real-Time Pune Board</span>
+            <h2 data-i18n="queue.title">Live Appointment Queue</h2>
           </div>
-          <p>Search by ticket number or stylist, or filter by status. Updates automatically every 30 seconds.</p>
+          <p data-i18n="queue.sub">Search by ticket number or stylist, or filter by status. Auto-updates every 30 seconds.</p>
         </div>
         <div class="queue-panel">
           <div class="queue-toolbar">
-            <label for="queue-board-date">Date
+            <label for="queue-board-date"><span data-i18n="queue.dateLbl">Date</span>
               <input id="queue-board-date" type="date">
             </label>
             <div class="queue-controls">
-              <input class="queue-search-input" id="queue-search" type="search" placeholder="Search ticket # or stylist…" aria-label="Search queue by ticket number or stylist">
+              <input class="queue-search-input" id="queue-search" type="search" data-i18n-placeholder="queue.searchPh" placeholder="Search ticket # or stylist…" aria-label="Search queue by ticket number or stylist">
               <select class="queue-filter-select" id="queue-status-filter" aria-label="Filter queue by status">
-                <option value="all">All statuses</option>
-                <option value="booked">Booked</option>
-                <option value="arrived">Arrived</option>
-                <option value="in_service">In service</option>
-                <option value="completed">Complete</option>
-                <option value="cancelled">Cancelled</option>
+                <option value="all" data-i18n="queue.allStatuses">All statuses</option>
+                <option value="booked" data-i18n="status.booked">Booked</option>
+                <option value="arrived" data-i18n="status.arrived">Arrived</option>
+                <option value="in_service" data-i18n="status.in_service">In service</option>
+                <option value="completed" data-i18n="status.completed">Complete</option>
+                <option value="cancelled" data-i18n="status.cancelled">Cancelled</option>
               </select>
             </div>
-            <span class="queue-summary" id="queue-summary"><span class="live-dot"></span>Connecting to live queue…</span>
+            <span class="queue-summary" id="queue-summary"><span class="live-dot"></span><span data-i18n="queue.connecting">Connecting to live queue…</span></span>
           </div>
-          <div class="queue-table-head" aria-hidden="true"><span>Ticket</span><span>Arrival</span><span>Stylist</span><span>Status</span></div>
-          <div id="queue-list" aria-live="polite"><div class="queue-empty">Loading live queue…</div></div>
-          <p class="queue-footnote">Guest names and phone numbers are kept private on this public board.</p>
+          <div class="queue-table-head" aria-hidden="true">
+            <span data-i18n="queue.colTicket">Ticket</span>
+            <span data-i18n="queue.colArrival">Arrival</span>
+            <span data-i18n="queue.colStylist">Stylist</span>
+            <span data-i18n="queue.colStatus">Status</span>
+          </div>
+          <div id="queue-list" aria-live="polite"><div class="queue-empty" data-i18n="queue.loading">Loading live queue…</div></div>
+          <p class="queue-footnote" data-i18n="queue.privacy">Guest names and phone numbers are kept private on this public board.</p>
         </div>
       </div>
     </section>
 
-    <section class="section" id="visit" style="padding-top: 20px;">
+    <section class="section" id="visit" style="padding-top: 16px;">
       <div class="container">
         <div class="visit-card">
           <div>
-            <span class="eyebrow">Visit the Studio</span>
-            <h3>Maison Élise Atelier</h3>
-            <p>14, Rosewood Lane, Indiranagar, Bengaluru</p>
-            <p>Open Tuesday – Sunday, 10:00 AM to 9:00 PM</p>
+            <span class="eyebrow" data-i18n="visit.eyebrow">Visit Our Pune Studio</span>
+            <h3 data-i18n="visit.title">Pune Studio — Koregaon Park</h3>
+            <p data-i18n="visit.addr">Lane 7, Koregaon Park, Pune, Maharashtra 411001</p>
+            <p data-i18n="visit.hours">Open Tuesday – Sunday · 10:00 AM to 9:00 PM</p>
+            <p data-i18n="visit.areas" style="font-weight:600;">Easy access from Kalyani Nagar, Viman Nagar, Camp &amp; Baner</p>
           </div>
-          <div style="display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;">
-            <p style="margin:0;">Ready for your next appointment or want to check stylist availability?</p>
+          <div style="display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px;">
+            <p style="margin:0;" data-i18n="visit.ctaText">Ready for your next appointment or want to check live stylist wait times?</p>
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <button class="button button-square" type="button" data-open-booking>Book Visit</button>
-              <a class="button-outline" href="#live-queue">View Live Queue</a>
+              <button class="button button-square" type="button" data-open-booking data-i18n="visit.bookBtn">Book Visit</button>
+              <a class="button-outline" href="#live-queue" data-i18n="visit.queueBtn">View Live Queue</a>
             </div>
           </div>
         </div>
@@ -627,11 +759,11 @@
 
   <footer class="footer">
     <div class="footer-inner">
-      <span>© <span id="copyright-year"></span> Maison Élise Salon. All rights reserved.</span>
+      <span id="footer-copy-text">© <span id="copyright-year"></span> Pune Studio Unisex Salon. All rights reserved.</span>
       <div class="footer-links">
-        <a href="#services">Services</a>
-        <a href="#live-queue">Live Queue</a>
-        <button class="text-link" type="button" data-open-booking>Book Appointment ↗</button>
+        <a href="#services" data-i18n="nav.services">Services</a>
+        <a href="#live-queue" data-i18n="nav.queue">Live Queue</a>
+        <button class="text-link" type="button" data-open-booking data-i18n="footer.book">Book Appointment ↗</button>
       </div>
     </div>
   </footer>
@@ -643,58 +775,59 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
       </button>
       <div id="booking-form-view">
-        <span class="eyebrow">Book Your Visit</span>
-        <h2 id="booking-title">Reserve your appointment</h2>
-        <p class="modal-subtitle">Select a service and an active stylist to see your exact arrival time.</p>
+        <span class="eyebrow" data-i18n="modal.eyebrow">Book Your Visit</span>
+        <h2 id="booking-title" data-i18n="modal.title">Reserve your Pune slot</h2>
+        <p class="modal-subtitle" data-i18n="modal.sub">Select a service and an active stylist to see your exact arrival time.</p>
         <p class="booking-status" id="booking-setup-status" role="status"></p>
         <form id="booking-form">
-          <label class="form-label" for="service-select">1. Choose a service</label>
-          <select class="select-field" id="service-select" name="service" required><option value="">Loading services…</option></select>
+          <label class="form-label" for="service-select" data-i18n="modal.step1">1. Choose a service</label>
+          <select class="select-field" id="service-select" name="service" required><option value="" data-i18n="modal.loadingSvc">Loading services…</option></select>
           <div class="service-meta-preview" id="booking-service-meta" hidden></div>
 
-          <label class="form-label" for="stylist-select">2. Choose an active stylist</label>
+          <label class="form-label" for="stylist-select" data-i18n="modal.step2">2. Choose an active stylist</label>
           <div class="staff-cards-grid" id="booking-staff-cards" aria-label="Active stylists"></div>
-          <select class="select-field" id="stylist-select" name="stylist" required><option value="">Loading stylists…</option></select>
+          <select class="select-field" id="stylist-select" name="stylist" required><option value="" data-i18n="modal.loadingSty">Loading stylists…</option></select>
 
-          <label class="form-label" for="appointment-date">3. Choose a day</label>
+          <label class="form-label" for="appointment-date" data-i18n="modal.step3">3. Choose a day</label>
           <div class="quick-date-pills" id="quick-date-pills" role="group" aria-label="Quick date selection"></div>
           <input class="input-field" id="appointment-date" name="date" type="date" required>
 
-          <div class="slot-preview" id="booking-slot-preview" role="status">Choose a service and day to check the next available time.</div>
+          <div class="slot-preview" id="booking-slot-preview" role="status" data-i18n="modal.slotPrompt">Choose a service and day to check the next available time.</div>
 
           <div class="form-row">
-            <div><label class="form-label" for="guest-name">Your name</label><input class="input-field" id="guest-name" name="name" autocomplete="name" placeholder="e.g. Priya Sharma" required></div>
-            <div><label class="form-label" for="guest-phone">WhatsApp / Phone</label><input class="input-field" id="guest-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+919876543210" required></div>
+            <div><label class="form-label" for="guest-name" data-i18n="modal.nameLbl">Your name</label><input class="input-field" id="guest-name" name="name" autocomplete="name" data-i18n-placeholder="modal.namePh" placeholder="e.g. Aarav Kulkarni" required></div>
+            <div><label class="form-label" for="guest-phone" data-i18n="modal.phoneLbl">WhatsApp / Phone</label><input class="input-field" id="guest-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" data-i18n-placeholder="modal.phonePh" placeholder="+919876543210" required></div>
           </div>
 
-          <button class="button booking-submit" id="booking-submit" type="submit">Confirm my appointment <span aria-hidden="true">↗</span></button>
-          <p class="booking-note">Ticket number and arrival time are assigned from live stylist availability.</p>
+          <button class="button booking-submit" id="booking-submit" type="submit" data-i18n="modal.submit">Confirm my appointment ↗</button>
+          <p class="booking-note" data-i18n="modal.note">Ticket number and arrival time are assigned from live stylist availability.</p>
         </form>
       </div>
       <div class="success-state" id="booking-success" role="status" aria-live="polite">
         <span class="success-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
-        <span class="eyebrow">Confirmed</span>
-        <h2>You're all booked!</h2>
-        <p class="modal-subtitle">Show this ticket number when you arrive at the studio.</p>
+        <span class="eyebrow" data-i18n="modal.confEyebrow">Confirmed</span>
+        <h2 data-i18n="modal.confTitle">You're all booked!</h2>
+        <p class="modal-subtitle" data-i18n="modal.confSub">Show this ticket number when you arrive at our Pune studio.</p>
         <div class="ticket-number" id="ticket-number"></div>
         <div class="success-summary" id="booking-summary"></div>
         <div class="success-actions">
-          <button class="button" type="button" id="booking-done">Done</button>
-          <button class="staff-small-button" type="button" id="booking-reschedule">Reschedule</button>
-          <button class="staff-small-button danger-ghost" type="button" id="booking-cancel">Cancel appointment</button>
+          <button class="button" type="button" id="booking-done" data-i18n="modal.done">Done</button>
+          <button class="staff-small-button" type="button" id="booking-reschedule" data-i18n="modal.reschedule">Reschedule</button>
+          <button class="staff-small-button danger-ghost" type="button" id="booking-cancel" data-i18n="modal.cancel">Cancel appointment</button>
         </div>
       </div>
     </section>
   </div>
 
   <div class="mobile-bottom-bar" aria-label="Quick actions">
-    <a class="button-outline" href="#live-queue">Live Queue</a>
-    <button class="button" type="button" data-open-booking>Book Visit ↗</button>
+    <a class="button-outline" href="#live-queue" data-i18n="nav.queue">Live Queue</a>
+    <button class="button" type="button" data-open-booking data-i18n="nav.book">Book Visit</button>
   </div>
 
   <div class="site-toast" id="site-toast" role="status" aria-live="polite"></div>
 
   <script src="supabase-config.js"></script>
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
