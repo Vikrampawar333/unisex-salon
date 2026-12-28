@@ -372,6 +372,62 @@
     }
   }
 
+  function renderTeamShowcase() {
+    const grid = document.getElementById("team-grid");
+    if (!grid) return;
+    grid.replaceChildren();
+    const activeStaff = (catalog.staff || []).filter(function (st) { return st.is_active !== false; });
+    activeStaff.forEach(function (st) {
+      const card = document.createElement("article");
+      card.className = "team-card";
+      if (st.photo) {
+        const img = document.createElement("img");
+        img.className = "team-avatar";
+        img.src = st.photo;
+        img.alt = st.name;
+        card.appendChild(img);
+      } else {
+        const fb = document.createElement("div");
+        fb.className = "team-avatar-fallback";
+        fb.textContent = (st.name || "S").slice(0, 2).toUpperCase();
+        card.appendChild(fb);
+      }
+      const name = document.createElement("h3");
+      name.textContent = st.name;
+      const role = document.createElement("span");
+      role.className = "team-role";
+      role.textContent = st.role || "Stylist";
+      const status = document.createElement("span");
+      status.className = "team-status";
+      const qCount = st.queue_count || 0;
+      const wMin = st.wait_minutes || 0;
+      status.textContent = qCount === 0 ? t("modal.availNow") : t("modal.waiting", { count: qCount, min: wMin });
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "button";
+      btn.style.width = "100%";
+      btn.textContent = t("team.bookBtn", { name: st.name.split(" ")[0] });
+      btn.addEventListener("click", function () {
+        openBooking();
+        const firstMatching = catalog.services.find(function (svc) {
+          return (st.services || []).some(function (x) { return x.service_id === svc.id; });
+        });
+        if (firstMatching) {
+          serviceSelect.value = firstMatching.id;
+          fillStylistSelect();
+          stylistSelect.value = st.id;
+          fillStylistSelect();
+          updateServiceMeta();
+          refreshNextSlot();
+        }
+      });
+
+      card.append(name, role, status, btn);
+      grid.appendChild(card);
+    });
+  }
+
   async function loadCatalog() {
     const data = await callRpc("get_booking_catalog");
     if (!data || !Array.isArray(data.services) || !Array.isArray(data.staff)) {
@@ -381,6 +437,7 @@
     fillServiceSelect(bookingBackdrop.classList.contains("is-open") ? pendingServiceName : null);
     fillStylistSelect();
     updateServiceCards();
+    renderTeamShowcase();
     updateSetupStatusText();
     if (bookingBackdrop.classList.contains("is-open") && serviceSelect.value) refreshNextSlot();
   }
@@ -396,7 +453,135 @@
     document.body.style.overflow = "hidden";
     bookingInFlight = false;
     bookingSubmit.textContent = t("modal.submit");
-    configureDates();
+    // Scroll Progress Bar + Reveal Animations
+  const scrollBar = document.getElementById("scroll-progress");
+  window.addEventListener("scroll", function () {
+    if (!scrollBar) return;
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    scrollBar.style.width = (max > 0 ? Math.min(100, (h.scrollTop / max) * 100) : 0) + "%";
+  }, { passive: true });
+
+  if ("IntersectionObserver" in window) {
+    const revObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (ent) {
+        if (ent.isIntersecting) {
+          ent.target.classList.add("is-in");
+          revObs.unobserve(ent.target);
+        }
+      });
+    }, { threshold: 0.01 });
+    document.querySelectorAll(".reveal").forEach(function (el) { revObs.observe(el); });
+  } else {
+    document.querySelectorAll(".reveal").forEach(function (el) { el.classList.add("is-in"); });
+  }
+
+  // Auto-Rotating Studio Gallery Carousel + Lightbox
+  (function initStudioCarousel() {
+    const shell = document.getElementById("studio-carousel");
+    const track = document.getElementById("studio-carousel-track");
+    const dotsBox = document.getElementById("studio-carousel-dots");
+    const prevBtn = document.getElementById("gal-prev");
+    const nextBtn = document.getElementById("gal-next");
+    if (!shell || !track) return;
+
+    const slides = Array.from(track.children);
+    let index = 0;
+    let timer = null;
+
+    function visibleCount() {
+      return window.innerWidth <= 960 ? 2 : 4;
+    }
+
+    function maxIndex() {
+      return Math.max(0, slides.length - visibleCount());
+    }
+
+    function renderDots() {
+      if (!dotsBox) return;
+      const total = maxIndex() + 1;
+      dotsBox.replaceChildren();
+      for (let i = 0; i < total; i++) {
+        const d = document.createElement("button");
+        d.type = "button";
+        d.className = "carousel-dot" + (i === index ? " is-active" : "");
+        d.setAttribute("aria-label", "Slide " + (i + 1));
+        d.addEventListener("click", function () { goTo(i); });
+        dotsBox.appendChild(d);
+      }
+    }
+
+    function goTo(nextIdx) {
+      const mx = maxIndex();
+      index = nextIdx > mx ? 0 : (nextIdx < 0 ? mx : nextIdx);
+      const slideW = slides[0] ? slides[0].getBoundingClientRect().width + 18 : 0;
+      track.style.transform = "translate3d(" + (-index * slideW) + "px, 0, 0)";
+      renderDots();
+    }
+
+    function startAuto() {
+      if (timer) window.clearInterval(timer);
+      timer = window.setInterval(function () { goTo(index + 1); }, 2800);
+    }
+
+    function stopAuto() {
+      if (timer) { window.clearInterval(timer); timer = null; }
+    }
+
+    if (prevBtn) prevBtn.addEventListener("click", function () { goTo(index - 1); startAuto(); });
+    if (nextBtn) nextBtn.addEventListener("click", function () { goTo(index + 1); startAuto(); });
+    shell.addEventListener("mouseenter", stopAuto);
+    shell.addEventListener("mouseleave", startAuto);
+    window.addEventListener("resize", function () { goTo(index); });
+
+    // Lightbox click
+    const lb = document.getElementById("studio-lightbox");
+    const lbImg = document.getElementById("lightbox-img");
+    const lbTitle = document.getElementById("lightbox-title");
+    const lbClose = document.getElementById("lightbox-close");
+    const lbBook = document.getElementById("lightbox-book");
+    slides.forEach(function (sl) {
+      sl.addEventListener("click", function () {
+        const img = sl.querySelector("img");
+        const cap = sl.querySelector(".gallery-cap");
+        if (lb && lbImg && img) {
+          lbImg.src = img.src;
+          if (lbTitle && cap) lbTitle.textContent = cap.textContent;
+          lb.classList.add("is-open");
+          lb.setAttribute("aria-hidden", "false");
+          stopAuto();
+        }
+      });
+    });
+    function closeLb() {
+      if (!lb) return;
+      lb.classList.remove("is-open");
+      lb.setAttribute("aria-hidden", "true");
+      startAuto();
+    }
+    if (lbClose) lbClose.addEventListener("click", closeLb);
+    if (lb) lb.addEventListener("click", function (e) { if (e.target === lb) closeLb(); });
+    if (lbBook) lbBook.addEventListener("click", function () { closeLb(); openBooking(); });
+
+    renderDots();
+    startAuto();
+  }());
+
+  // Interactive Before / After Comparison Slider
+  (function initBeforeAfter() {
+    const range = document.getElementById("ba-range");
+    const wrap = document.getElementById("ba-after-wrap");
+    const divider = document.getElementById("ba-divider");
+    if (!range || !wrap || !divider) return;
+    function sync(val) {
+      wrap.style.width = val + "%";
+      divider.style.left = val + "%";
+    }
+    range.addEventListener("input", function () { sync(range.value); });
+    sync(range.value);
+  }());
+
+  configureDates();
     fillServiceSelect(serviceName);
     fillStylistSelect();
     updateServiceMeta();
@@ -615,6 +800,73 @@
     }
   }
 
+  const DEFAULT_REVIEWS = [
+    { name: "Rohan Deshmukh", area: "Koregaon Park, Pune", service: "Signature Haircut & Blowdry", stars: 5, quoteKey: "rev.q1" },
+    { name: "Sneha Joshi", area: "Baner, Pune", service: "Botanical Gloss & Colour", stars: 5, quoteKey: "rev.q2" },
+    { name: "Amit Kulkarni", area: "Kothrud, Pune", service: "Nourishing Scalp & Hair Spa", stars: 5, quoteKey: "rev.q3" },
+    { name: "Pooja Gokhale", area: "Viman Nagar, Pune", service: "Calm Skin Ritual Facial", stars: 5, quoteKey: "rev.q4" },
+    { name: "Siddharth Bhosale", area: "Aundh, Pune", service: "Classic Cut & Beard Styling", stars: 5, quoteKey: "rev.q5" },
+    { name: "Tanvi Deshpande", area: "Wakad, Pune", service: "Pune Glow & Grooming Combo", stars: 5, quoteKey: "rev.q6" }
+  ];
+
+  function loadCustomReviews() {
+    try {
+      const list = JSON.parse(localStorage.getItem("pune_salon_reviews") || "[]");
+      return Array.isArray(list) ? list : [];
+    } catch (_e) { return []; }
+  }
+
+  function renderReviews() {
+    const grid = document.getElementById("reviews-grid");
+    if (!grid) return;
+    const custom = loadCustomReviews();
+    const all = custom.concat(DEFAULT_REVIEWS);
+    const badge = document.getElementById("review-count-badge");
+    if (badge) badge.textContent = t("rev.totalCount", { count: 348 + custom.length });
+
+    grid.replaceChildren();
+    all.forEach(function (rv) {
+      const card = document.createElement("article");
+      card.className = "review-card";
+
+      const head = document.createElement("div");
+      head.className = "review-head";
+      const user = document.createElement("div");
+      user.className = "review-user";
+      const av = document.createElement("div");
+      av.className = "review-avatar";
+      av.textContent = (rv.name || "P").split(" ").map(function (w) { return w[0]; }).join("").slice(0, 2).toUpperCase();
+      const author = document.createElement("div");
+      author.className = "review-author";
+      const strong = document.createElement("strong");
+      strong.textContent = rv.name;
+      const small = document.createElement("small");
+      small.textContent = rv.area;
+      author.append(strong, small);
+      user.append(av, author);
+
+      const ver = document.createElement("span");
+      ver.className = "review-verified";
+      ver.textContent = t("rev.verified");
+      head.append(user, ver);
+
+      const stars = document.createElement("div");
+      stars.className = "review-stars";
+      const n = Math.max(1, Math.min(5, Number(rv.stars) || 5));
+      stars.textContent = "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n);
+
+      const p = document.createElement("p");
+      p.textContent = rv.quoteKey ? t(rv.quoteKey) : ('"' + rv.text + '"');
+
+      const pill = document.createElement("span");
+      pill.className = "review-service-pill";
+      pill.textContent = svcName(rv.service);
+
+      card.append(head, stars, p, pill);
+      grid.appendChild(card);
+    });
+  }
+
   function applyLanguage() {
     if (i18n) i18n.applyDomTranslations(document);
     const footerEl = document.getElementById("footer-copy-text");
@@ -626,6 +878,8 @@
     renderQuickDatePills();
     updateServiceMeta();
     updateServiceCards();
+    renderTeamShowcase();
+    renderReviews();
     updateSetupStatusText();
     updateQueueSummaryText();
     renderQueue();
@@ -646,8 +900,39 @@
     button.addEventListener("click", function () { openBooking(); });
   });
   document.querySelectorAll("[data-book-service]").forEach(function (button) {
-    button.addEventListener("click", function () { openBooking(button.dataset.bookService); });
+    button.addEventListener("click", function (e) {
+      e.preventDefault();
+      openBooking(button.dataset.bookService);
+    });
   });
+
+  const revForm = document.getElementById("review-form");
+  const toggleRevBtn = document.getElementById("toggle-review-form");
+  const cancelRevBtn = document.getElementById("cancel-review-form");
+  if (toggleRevBtn && revForm) {
+    toggleRevBtn.addEventListener("click", function () { revForm.hidden = !revForm.hidden; });
+  }
+  if (cancelRevBtn && revForm) {
+    cancelRevBtn.addEventListener("click", function () { revForm.hidden = true; });
+  }
+  if (revForm) {
+    revForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const custom = loadCustomReviews();
+      custom.unshift({
+        name: document.getElementById("rev-name").value.trim(),
+        area: document.getElementById("rev-area").value.trim(),
+        service: document.getElementById("rev-service").value.trim(),
+        stars: Number(document.getElementById("rev-stars").value) || 5,
+        text: document.getElementById("rev-text").value.trim()
+      });
+      try { localStorage.setItem("pune_salon_reviews", JSON.stringify(custom.slice(0, 12))); } catch (_err) {}
+      revForm.reset();
+      revForm.hidden = true;
+      renderReviews();
+      showToast(t("rev.posted"));
+    });
+  }
   document.querySelector("#booking-backdrop .modal-close").addEventListener("click", function () { closeBackdrop(bookingBackdrop); });
   bookingBackdrop.addEventListener("click", function (event) {
     if (event.target === bookingBackdrop) closeBackdrop(bookingBackdrop);
@@ -726,6 +1011,134 @@
       menuToggle.setAttribute("aria-expanded", "false");
     });
   });
+
+  // Scroll Progress Bar + Reveal Animations
+  const scrollBar = document.getElementById("scroll-progress");
+  window.addEventListener("scroll", function () {
+    if (!scrollBar) return;
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    scrollBar.style.width = (max > 0 ? Math.min(100, (h.scrollTop / max) * 100) : 0) + "%";
+  }, { passive: true });
+
+  if ("IntersectionObserver" in window) {
+    const revObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (ent) {
+        if (ent.isIntersecting) {
+          ent.target.classList.add("is-in");
+          revObs.unobserve(ent.target);
+        }
+      });
+    }, { threshold: 0.01 });
+    document.querySelectorAll(".reveal").forEach(function (el) { revObs.observe(el); });
+  } else {
+    document.querySelectorAll(".reveal").forEach(function (el) { el.classList.add("is-in"); });
+  }
+
+  // Auto-Rotating Studio Gallery Carousel + Lightbox
+  (function initStudioCarousel() {
+    const shell = document.getElementById("studio-carousel");
+    const track = document.getElementById("studio-carousel-track");
+    const dotsBox = document.getElementById("studio-carousel-dots");
+    const prevBtn = document.getElementById("gal-prev");
+    const nextBtn = document.getElementById("gal-next");
+    if (!shell || !track) return;
+
+    const slides = Array.from(track.children);
+    let index = 0;
+    let timer = null;
+
+    function visibleCount() {
+      return window.innerWidth <= 960 ? 2 : 4;
+    }
+
+    function maxIndex() {
+      return Math.max(0, slides.length - visibleCount());
+    }
+
+    function renderDots() {
+      if (!dotsBox) return;
+      const total = maxIndex() + 1;
+      dotsBox.replaceChildren();
+      for (let i = 0; i < total; i++) {
+        const d = document.createElement("button");
+        d.type = "button";
+        d.className = "carousel-dot" + (i === index ? " is-active" : "");
+        d.setAttribute("aria-label", "Slide " + (i + 1));
+        d.addEventListener("click", function () { goTo(i); });
+        dotsBox.appendChild(d);
+      }
+    }
+
+    function goTo(nextIdx) {
+      const mx = maxIndex();
+      index = nextIdx > mx ? 0 : (nextIdx < 0 ? mx : nextIdx);
+      const slideW = slides[0] ? slides[0].getBoundingClientRect().width + 18 : 0;
+      track.style.transform = "translate3d(" + (-index * slideW) + "px, 0, 0)";
+      renderDots();
+    }
+
+    function startAuto() {
+      if (timer) window.clearInterval(timer);
+      timer = window.setInterval(function () { goTo(index + 1); }, 2800);
+    }
+
+    function stopAuto() {
+      if (timer) { window.clearInterval(timer); timer = null; }
+    }
+
+    if (prevBtn) prevBtn.addEventListener("click", function () { goTo(index - 1); startAuto(); });
+    if (nextBtn) nextBtn.addEventListener("click", function () { goTo(index + 1); startAuto(); });
+    shell.addEventListener("mouseenter", stopAuto);
+    shell.addEventListener("mouseleave", startAuto);
+    window.addEventListener("resize", function () { goTo(index); });
+
+    // Lightbox click
+    const lb = document.getElementById("studio-lightbox");
+    const lbImg = document.getElementById("lightbox-img");
+    const lbTitle = document.getElementById("lightbox-title");
+    const lbClose = document.getElementById("lightbox-close");
+    const lbBook = document.getElementById("lightbox-book");
+    slides.forEach(function (sl) {
+      sl.addEventListener("click", function () {
+        const img = sl.querySelector("img");
+        const cap = sl.querySelector(".gallery-cap");
+        if (lb && lbImg && img) {
+          lbImg.src = img.src;
+          if (lbTitle && cap) lbTitle.textContent = cap.textContent;
+          lb.classList.add("is-open");
+          lb.setAttribute("aria-hidden", "false");
+          stopAuto();
+        }
+      });
+    });
+    function closeLb() {
+      if (!lb) return;
+      lb.classList.remove("is-open");
+      lb.setAttribute("aria-hidden", "true");
+      startAuto();
+    }
+    if (lbClose) lbClose.addEventListener("click", closeLb);
+    if (lb) lb.addEventListener("click", function (e) { if (e.target === lb) closeLb(); });
+    if (lbBook) lbBook.addEventListener("click", function () { closeLb(); openBooking(); });
+
+    renderDots();
+    startAuto();
+  }());
+
+  // Interactive Before / After Comparison Slider
+  (function initBeforeAfter() {
+    const range = document.getElementById("ba-range");
+    const wrap = document.getElementById("ba-after-wrap");
+    const divider = document.getElementById("ba-divider");
+    if (!range || !wrap || !divider) return;
+    function sync(val) {
+      wrap.style.width = val + "%";
+      divider.style.left = val + "%";
+    }
+    range.addEventListener("input", function () { sync(range.value); });
+    sync(range.value);
+  }());
 
   configureDates();
   applyLanguage();

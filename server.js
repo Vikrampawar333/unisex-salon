@@ -95,9 +95,13 @@ function defaultData() {
     },
     services: [
       { id: "svc-cut", name: "Signature Haircut & Blowdry", duration_minutes: 45, price_inr: 1200, category: "Hair" },
+      { id: "svc-men", name: "Classic Cut & Beard Styling", duration_minutes: 35, price_inr: 650, category: "Grooming" },
       { id: "svc-color", name: "Botanical Gloss & Colour", duration_minutes: 90, price_inr: 3400, category: "Colour" },
+      { id: "svc-keratin", name: "Keratin & Smoothening Ritual", duration_minutes: 120, price_inr: 4500, category: "Hair" },
       { id: "svc-facial", name: "Calm Skin Ritual Facial", duration_minutes: 60, price_inr: 2600, category: "Skin" },
-      { id: "svc-spa", name: "Nourishing Scalp & Hair Spa", duration_minutes: 50, price_inr: 1800, category: "Ritual" }
+      { id: "svc-detan", name: "De-Tan & Charcoal Cleanup", duration_minutes: 40, price_inr: 1100, category: "Skin" },
+      { id: "svc-spa", name: "Nourishing Scalp & Hair Spa", duration_minutes: 50, price_inr: 1800, category: "Ritual" },
+      { id: "svc-combo", name: "Pune Glow & Grooming Combo", duration_minutes: 120, price_inr: 4999, category: "Packages" }
     ],
     staff: [
       {
@@ -108,7 +112,7 @@ function defaultData() {
         password: "staff123",
         photo: "https://images.unsplash.com/photo-1580618672591-eb180b1a973f?auto=format&fit=crop&w=300&q=80",
         is_active: true,
-        services: ["svc-cut", "svc-color"]
+        services: ["svc-cut", "svc-men", "svc-color", "svc-keratin", "svc-combo"]
       },
       {
         id: "stf-ananya",
@@ -118,7 +122,7 @@ function defaultData() {
         password: "staff123",
         photo: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=300&q=80",
         is_active: true,
-        services: ["svc-cut", "svc-spa"]
+        services: ["svc-cut", "svc-men", "svc-spa", "svc-keratin", "svc-combo"]
       },
       {
         id: "stf-meera",
@@ -128,7 +132,7 @@ function defaultData() {
         password: "staff123",
         photo: "https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?auto=format&fit=crop&w=300&q=80",
         is_active: true,
-        services: ["svc-facial", "svc-spa"]
+        services: ["svc-facial", "svc-detan", "svc-spa", "svc-combo"]
       }
     ],
     appointments: [],
